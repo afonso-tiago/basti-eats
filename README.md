@@ -40,12 +40,22 @@ Anyone with the board URL can enter any name. Payment controls match names witho
 
 ### Configure the private payment directory
 
-Set `PAYMENT_LINKS_PASSWORD` as a server-only Vercel environment variable and redeploy. Use a strong shared password. With the existing Upstash integration, put the directory in the Redis hash `basti-eats:payment-links:v1`. For example, run this in the Upstash console with the actual board name and link:
+Set `PAYMENT_LINKS_PASSWORD` as a server-only Vercel environment variable and redeploy. Use a strong shared password. The payment directory is stored in the Redis hash `basti-eats:payment-links:v1` and is not included in the public board response.
+
+#### Add or update a payment link
+
+Open the **CLI** tab of the Upstash Redis database connected to Basti Eats. Run `HSET` with the person's board name and payment link.
 
 ```redis
 HSET basti-eats:payment-links:v1 "Example Name" "https://www.paypal.me/ExampleHandle"
 ```
 
-Fields are matched like board usernames, so avoid duplicate spellings that normalize to the same name. Update or remove a hash field in Upstash to change what the next sync downloads. Store base PayPal.Me links without an amount. For other HTTPS payment providers, use a URL template with `{amount}` in its path or query, where the provider expects a decimal EUR amount. The sync endpoint never adds the directory to the public board response.
+To update a link, run the same command with the new URL and the exact existing Redis field name. Redis treats different capitalization or spacing as separate fields, even though Basti Eats matches them to the same user. If a board name changes, add the new name and remove the old one with `HDEL basti-eats:payment-links:v1 "Old Name"`.
 
-For local development without Upstash, put `PAYMENT_LINKS_PASSWORD` in the ignored `.env` and a JSON object such as `{"Example Name":"https://www.paypal.me/ExampleHandle"}` in `.data/payment-links.json`. Restart the dev server if you changed its environment.
+Store base PayPal.Me links without an amount. For other HTTPS payment providers, use a URL template with `{amount}` in its path or query, where the provider expects a decimal EUR amount.
+
+Mapping changes don't require a redeploy. To download the updated directory, open **Einstellungen → Zahlungslinks synchronisieren** and enter the shared password again.
+
+#### Local development without Upstash
+
+Put `PAYMENT_LINKS_PASSWORD` in the ignored `.env` and a JSON object such as `{"Example Name":"https://www.paypal.me/ExampleHandle"}` in `.data/payment-links.json`. Restart the dev server if you changed its environment.
