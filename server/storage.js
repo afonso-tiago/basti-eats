@@ -2,24 +2,11 @@ import { randomUUID } from 'node:crypto';
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { userFromName } from '../public/identity.js';
+import { paymentKey } from '../public/payments.js';
 import { boardDay } from './board.js';
 
 const redisKey = 'basti-eats:requests:v1';
-const setPayment = `
-  local updates = {}
-  for index = 2, #ARGV do
-    local id = ARGV[index]
-    local raw = redis.call('HGET', KEYS[1], id)
-    if raw then
-      local item = cjson.decode(raw)
-      item.paid = ARGV[1] == 'true'
-      updates[#updates + 1] = id
-      updates[#updates + 1] = cjson.encode(item)
-    end
-  end
-  if #updates == 0 then return 0 end
-  return redis.call('HSET', KEYS[1], unpack(updates))
-`;
+const paymentsKey = 'basti-eats:payments:v1';
 
 function redisStore(url, token) {
   async function command(...args) {
@@ -38,6 +25,9 @@ function redisStore(url, token) {
     async list() {
       return (await command('HVALS', redisKey)).map((item) => JSON.parse(item));
     },
+    async listPayments() {
+      return (await command('HVALS', paymentsKey)).map((item) => JSON.parse(item));
+    },
     async get(id) {
       const item = await command('HGET', redisKey, id);
       return item === null ? null : JSON.parse(item);
@@ -48,8 +38,8 @@ function redisStore(url, token) {
     async remove(id) {
       await command('HDEL', redisKey, id);
     },
-    async pay(requestIds, paid) {
-      await command('EVAL', setPayment, 1, redisKey, String(paid), ...requestIds);
+    async pay(payment) {
+      await command('HSET', paymentsKey, paymentKey(payment), JSON.stringify(payment));
     },
   };
 }
@@ -77,42 +67,51 @@ function demoRequests() {
 }
 
 function localStore(file) {
-  function write(items) {
+  function write(data) {
     mkdirSync(dirname(file), { recursive: true });
     const temporaryFile = `${file}.${process.pid}.tmp`;
-    writeFileSync(temporaryFile, JSON.stringify(items, null, 2));
+    writeFileSync(temporaryFile, JSON.stringify(data, null, 2));
     renameSync(temporaryFile, file);
   }
 
-  function list() {
+  function read() {
     try {
-      return JSON.parse(readFileSync(file, 'utf8'));
+      const data = JSON.parse(readFileSync(file, 'utf8'));
+      return Array.isArray(data) ? { requests: data, payments: [] } : data;
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
-      const items = demoRequests();
-      write(items);
-      return items;
+      const data = { requests: demoRequests(), payments: [] };
+      write(data);
+      return data;
     }
   }
 
   return {
-    list,
+    list() {
+      return read().requests;
+    },
+    listPayments() {
+      return read().payments;
+    },
     get(id) {
-      return list().find((item) => item.id === id);
+      return read().requests.find((item) => item.id === id);
     },
     add(item) {
-      write([...list(), item]);
+      const data = read();
+      data.requests.push(item);
+      write(data);
     },
     remove(id) {
-      write(list().filter((item) => item.id !== id));
+      const data = read();
+      data.requests = data.requests.filter((item) => item.id !== id);
+      write(data);
     },
-    pay(requestIds, paid) {
-      const selected = new Set(requestIds);
-      const items = list();
-      for (const item of items) {
-        if (selected.has(item.id)) item.paid = paid;
-      }
-      write(items);
+    pay(payment) {
+      const data = read();
+      const key = paymentKey(payment);
+      data.payments = data.payments.filter((item) => paymentKey(item) !== key);
+      data.payments.push(payment);
+      write(data);
     },
   };
 }

@@ -1,5 +1,9 @@
+import { createCatalog } from './catalog.js';
 import { maxNameLength, userFromName } from './identity.js';
 import { celebrateRequest } from './ingredient-confetti.js';
+import { setupPaymentDialog } from './payment-dialog.js';
+import { formatEuros, menuPrice, orderPayment, paymentKey, paymentTotals } from './payments.js';
+import { createRequestSearch } from './request-search.js';
 import { setupRequestSuggestions } from './request-suggestions.js';
 import { maxRequestLength, requestTextKey } from './request-text.js';
 
@@ -15,12 +19,15 @@ const groups = byId('request-groups');
 const viewTabs = byId('request-tabs');
 const tabButtons = [...viewTabs.querySelectorAll('[role="tab"]')];
 const panels = [...groups.children];
+const paymentEditor = setupPaymentDialog(byId('payment-dialog'));
+const alphabetical = new Intl.Collator('de-DE', { sensitivity: 'base', numeric: true });
 const fullDate = new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeZone: 'UTC' });
 const todayDate = new Intl.DateTimeFormat('de-DE', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const avatarColors = ['peach', 'lilac', 'sage', 'yellow'];
 const userStorageKey = 'basti-eats:user-name';
 const requestDraftKey = 'basti-eats:request-draft:';
+const menuDraftKey = 'basti-eats:menu-draft:';
 
 let currentUser = readStoredUser();
 let board;
@@ -31,7 +38,40 @@ const expandedGroups = new Set();
 const pending = new Set();
 let refreshing = false;
 let revision = 0;
-const suggestions = setupRequestSuggestions(input, byId('request-suggestions'), () => board?.requests ?? [], saveRequestDraft);
+let selectedMenuItemId;
+let menuLoading = false;
+let menuLoaded = false;
+const noRequests = [];
+let search = createRequestSearch(createCatalog([], []));
+const suggestions = setupRequestSuggestions(input, byId('request-suggestions'),
+  (query) => search(query, board?.requests ?? noRequests), (item) => {
+    selectedMenuItemId = item?.id;
+    saveRequestDraft();
+  });
+
+async function loadMenu() {
+  if (menuLoading || menuLoaded) return;
+  menuLoading = true;
+  try {
+    const [menu, restaurants] = await Promise.all(['/menu.json', '/restaurants.json'].map(async (url) => {
+      const response = await fetch(url, { signal: AbortSignal.timeout(8000) });
+      if (!response.ok) throw new Error('Das Menü konnte nicht geladen werden.');
+      return response.json();
+    }));
+    const catalog = createCatalog(menu, restaurants);
+    if (selectedMenuItemId && catalog.byId.get(selectedMenuItemId)?.name !== input.value) {
+      selectedMenuItemId = undefined;
+      saveRequestDraft();
+    }
+    search = createRequestSearch(catalog);
+    menuLoaded = true;
+    suggestions.refresh();
+  } catch {
+    // The composer and previous requests still work without the catalog.
+  } finally {
+    menuLoading = false;
+  }
+}
 
 function readStoredUser() {
   try {
@@ -44,9 +84,11 @@ function readStoredUser() {
 
 function restoreRequestDraft() {
   input.value = '';
+  selectedMenuItemId = undefined;
   if (!currentUser) return;
   try {
     input.value = localStorage.getItem(requestDraftKey + currentUser.id) ?? '';
+    selectedMenuItemId = localStorage.getItem(menuDraftKey + currentUser.id) ?? undefined;
   } catch {
     // A browser storage error still allows entering a request.
   }
@@ -56,12 +98,15 @@ function saveRequestDraft() {
   if (!currentUser) return;
   try {
     localStorage.setItem(requestDraftKey + currentUser.id, input.value);
+    if (selectedMenuItemId) localStorage.setItem(menuDraftKey + currentUser.id, selectedMenuItemId);
+    else localStorage.removeItem(menuDraftKey + currentUser.id);
   } catch {
     // A browser storage error still allows submitting the request.
   }
 }
 
 function setCurrentUser(user) {
+  paymentEditor.close();
   announce('');
   currentUser = user;
   requestView = 'requests';
@@ -142,26 +187,43 @@ function renderControls() {
   }
 }
 
-function paymentBadge({ day, userId, userName }, paid) {
-  const own = currentUser.id === userId;
+const paymentLabels = { open: 'Offen', paid: 'Bezahlt', receive: 'Fordert an' };
+
+function paymentBadge({ order, payment, requests }, recipients, dayRequests) {
+  const own = order.userId === currentUser.id;
   const badge = document.createElement(own ? 'button' : 'span');
-  badge.className = `payment-badge${paid ? ' paid' : ''}`;
-
-  if (own || paid) {
-    const indicator = textElement('span', 'status-icon', '');
-    indicator.setAttribute('aria-hidden', 'true');
-    if (paid) indicator.append(icon('check'));
-    badge.append(indicator);
-  }
-  badge.append(paid ? 'Bezahlt' : 'Offen');
-
+  badge.className = `payment-badge ${payment.kind}`;
+  const entryAction = own && payment.kind === 'open';
+  const label = paymentLabels[payment.kind];
+  if (entryAction) badge.append(icon('pencil'));
+  if (payment.kind === 'paid') badge.append(icon('check'));
+  if (payment.kind === 'receive') badge.append(icon('wallet'));
+  const copy = textElement('span', 'payment-status-copy', '');
+  copy.append(textElement('span', 'payment-status-label', label));
+  const amount = payment.amountCents === null ? '' : formatEuros(payment.amountCents);
+  if (amount) copy.append(textElement('strong', 'payment-status-amount', amount));
+  badge.append(copy);
   if (own) {
     badge.type = 'button';
-    badge.dataset.payment = `${day}:${userId}`;
-    badge.setAttribute('aria-label', `Zahlungsstatus für ${userName} am ${formatDay(day)}`);
-    badge.setAttribute('aria-pressed', String(paid));
-    badge.title = paid ? 'Bestellung als offen markieren' : 'Bestellung als bezahlt markieren';
-    badge.addEventListener('click', () => savePayment(day, !paid));
+    badge.dataset.payment = paymentKey(order);
+    const action = entryAction ? 'Zahlung eintragen' : 'Zahlung bearbeiten';
+    const status = amount ? `${label}, ${amount}` : label;
+    badge.title = action;
+    badge.setAttribute('aria-label', `${action} für ${order.userName} am ${formatDay(order.day)}. ${status}.`);
+    badge.addEventListener('click', () => {
+      if (pending.has('payment') || paymentEditor.isOpen() || currentUser?.id !== order.userId) return;
+      paymentEditor.open({
+        payment,
+        ownRequests: requests,
+        dayRequests,
+        recipients: recipients.filter((recipient) => recipient.userId !== order.userId),
+        onSave: (kind, amountCents) => savePayment(order, kind, amountCents),
+        onClose: () => {
+          const trigger = groups.querySelector(`button[data-payment="${CSS.escape(badge.dataset.payment)}"]`);
+          (trigger ?? byId('payments-tab')).focus({ preventScroll: true });
+        },
+      });
+    });
   }
   return badge;
 }
@@ -174,16 +236,40 @@ function requesterAvatar(item) {
   return avatar;
 }
 
-function requestList(items, { removable = false } = {}) {
+function requestList(items, { removable = false, showMenuDetails = false } = {}) {
   const list = textElement('ul', 'request-list', '');
   list.setAttribute('role', 'list');
-  for (const item of items) {
+  for (const item of [...items].sort((a, b) => alphabetical.compare(a.text, b.text))) {
     const row = textElement('li', 'request-row', '');
     const time = textElement('time', 'request-byline', clock.format(new Date(item.createdAt)));
     time.dateTime = item.createdAt;
     const label = textElement('div', 'request-entry', '');
-    label.append(textElement('strong', 'request-text', item.text), time);
+    const name = textElement('strong', 'request-text', item.text);
+    if (removable && item.menuItem) {
+      const { priceCents, restaurantName, description } = item.menuItem;
+      const line = textElement('div', 'catalog-line', '');
+      line.append(textElement('span', 'catalog-price', formatEuros(priceCents)), name,
+        textElement('span', 'catalog-restaurant', restaurantName));
+      label.classList.add('catalog-order');
+      label.append(line);
+      if (description) label.append(textElement('p', 'request-byline catalog-description', description));
+    } else {
+      label.append(name);
+    }
+    label.append(time);
     row.append(label);
+    if (showMenuDetails) {
+      row.classList.add('catalog-line', 'payment-order-detail');
+      const cents = menuPrice(item);
+      if (cents !== null) {
+        const price = textElement('span', 'catalog-price', '');
+        price.append(textElement('span', 'sr-only', 'Menüpreis: '), formatEuros(cents));
+        row.prepend(price);
+      }
+      if (item.menuItem?.restaurantName) {
+        row.append(textElement('span', 'catalog-restaurant', item.menuItem.restaurantName));
+      }
+    }
     if (removable) {
       const remove = textElement('button', 'remove-request', '');
       remove.type = 'button';
@@ -259,34 +345,61 @@ function requestGroup(key, label, content, status) {
 function orderGroups(items) {
   const list = textElement('ul', 'group-list', '');
   list.setAttribute('role', 'list');
-  const orders = groupBy(items, (item) => requestTextKey(item.text));
-  for (const [key, requests] of orders) {
+  const orders = groupBy(items, (item) => item.menuItem ? `menu:${item.menuItem.id}` : `text:${requestTextKey(item.text)}`);
+  for (const [key, requests] of [...orders].sort(([, a], [, b]) => alphabetical.compare(a[0].text, b[0].text))) {
     const people = textElement('ul', 'group-people', '');
     people.setAttribute('role', 'list');
-    for (const personRequests of groupBy(requests, (item) => item.userId).values()) {
+    for (const personRequests of [...groupBy(requests, (item) => item.userId).values()]
+      .sort((a, b) => alphabetical.compare(a[0].userName, b[0].userName))) {
       const person = textElement('li', '', '');
       person.append(textElement('span', '', personRequests[0].userName));
       if (personRequests.length > 1) person.append(textElement('span', 'group-quantity', `×${personRequests.length}`));
       people.append(person);
     }
-    const title = textElement('strong', 'request-text group-title', requests[0].text);
-    const quantity = textElement('span', 'group-quantity', `×${requests.length}`);
-    list.append(requestGroup(`requests:${requests[0].day}:${key}`, [title, quantity], people));
+    const { day, text, menuItem } = requests[0];
+    const label = [];
+    if (menuItem?.menuNumber) label.push(textElement('span', 'catalog-number', menuItem.menuNumber));
+    label.push(textElement('strong', 'request-text group-title', text));
+    if (menuItem?.restaurantName) label.push(textElement('span', 'catalog-restaurant', menuItem.restaurantName));
+    label.push(textElement('span', 'group-quantity', `×${requests.length}`));
+    list.append(requestGroup(`requests:${day}:${key}`, label, people));
   }
   return list;
 }
 
-function paymentGroups(items) {
+function paymentSummary(entries) {
+  const summary = textElement('p', 'payment-total', '');
+  const { paid, requested, withoutAmount } = paymentTotals(entries.map(({ payment }) => payment));
+  const amounts = textElement('strong', 'payment-total-amounts', `${formatEuros(paid)} / ${formatEuros(requested)}`);
+  summary.append(textElement('span', '', 'Bezahlt / angefordert'), amounts);
+  if (withoutAmount) {
+    const note = 'Ältere Zahlungen ohne Betrag sind nicht in der Summe enthalten.';
+    amounts.title = note;
+    summary.append(textElement('span', 'sr-only', note));
+  }
+  return summary;
+}
+
+function paymentGroups(items, savedPayments) {
+  const entries = [...groupBy(items, (item) => item.userId).values()].map((requests) => {
+    const order = requests[0];
+    return { order, requests, payment: orderPayment(requests, savedPayments.get(paymentKey(order))) };
+  }).sort((a, b) => alphabetical.compare(a.order.userName, b.order.userName));
+  const recipients = entries.filter(({ payment }) => payment.kind === 'receive')
+    .map(({ order, payment }) => ({ userId: order.userId, userName: order.userName, amountCents: payment.amountCents }));
+  const section = textElement('div', 'day-payments', '');
   const list = textElement('ul', 'group-list', '');
   list.setAttribute('role', 'list');
-  for (const [userId, requests] of groupBy(items, (item) => item.userId)) {
-    const order = requests[0];
-    const paid = requests.every((request) => request.paid);
+  for (const entry of entries) {
+    const { order, requests } = entry;
     const title = textElement('strong', 'request-text group-title', order.userName);
     const label = [requesterAvatar(order), title];
-    list.append(requestGroup(`payments:${order.day}:${userId}`, label, requestList(requests), paymentBadge(order, paid)));
+    const details = requestList(requests, { showMenuDetails: true });
+    const row = requestGroup(`payments:${order.day}:${order.userId}`, label, details, paymentBadge(entry, recipients, items));
+    list.append(row);
   }
-  return list;
+  section.append(list, paymentSummary(entries));
+  return section;
 }
 
 function renderRequests(items, history) {
@@ -294,7 +407,8 @@ function renderRequests(items, history) {
   const focusedPayment = focused?.dataset.payment;
   const focusedGroup = focused?.dataset.group;
   const activePanel = byId(`${requestView}-panel`);
-  const renderGroups = requestView === 'payments' ? paymentGroups : orderGroups;
+  const savedPayments = new Map((board.payments ?? []).map((payment) => [paymentKey(payment), payment]));
+  const renderGroups = requestView === 'payments' ? (requests) => paymentGroups(requests, savedPayments) : orderGroups;
   for (const panel of panels) {
     panel.hidden = panel !== activePanel;
     panel.replaceChildren();
@@ -399,7 +513,7 @@ async function refresh() {
   }
 }
 
-async function change(kind, operation) {
+async function change(kind, operation, { inlineError = false } = {}) {
   if (pending.has(kind)) return;
   pending.add(kind);
   revision += 1;
@@ -408,6 +522,7 @@ async function change(kind, operation) {
   try {
     await operation();
   } catch (error) {
+    if (inlineError) throw error;
     announce(error.name === 'TimeoutError' ? 'Die Anfrage hat zu lange gedauert. Versuche es erneut.' : error.message, true);
   } finally {
     pending.delete(kind);
@@ -447,7 +562,10 @@ logoutButton.addEventListener('click', () => {
   nameInput.focus();
 });
 
-input.addEventListener('input', saveRequestDraft);
+input.addEventListener('input', () => {
+  selectedMenuItemId = undefined;
+  saveRequestDraft();
+});
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!currentUser) return;
@@ -463,7 +581,7 @@ form.addEventListener('submit', (event) => {
     input.readOnly = true;
     suggestions.close();
     try {
-      const { request } = await api('POST', { text, name: currentUser.name });
+      const { request } = await api('POST', { text, name: currentUser.name, menuItemId: selectedMenuItemId });
       if (board) {
         board.requests.push(request);
         if (request.day > board.today) board.today = request.day;
@@ -493,17 +611,16 @@ function removeRequest(item) {
   });
 }
 
-function savePayment(day, paid) {
-  if (!currentUser) return;
-  change('payment', async () => {
-    const result = await api('PATCH', { day, paid, name: currentUser.name });
-    const updated = new Set(result.requestIds);
-    for (const request of board.requests) {
-      if (updated.has(request.id)) request.paid = result.paid;
-    }
+function savePayment({ day, userId }, kind, amountCents) {
+  if (currentUser?.id !== userId) throw new Error('Du kannst nur deine eigene Zahlung ändern.');
+  return change('payment', async () => {
+    const { payment } = await api('PATCH', { day, userId, kind, amountCents, name: currentUser.name });
+    const key = paymentKey(payment);
+    board.payments = (board.payments ?? []).filter((entry) => paymentKey(entry) !== key);
+    board.payments.push(payment);
     renderView();
-    announce(result.paid ? 'Bestellung als bezahlt markiert.' : 'Bestellung als offen markiert.');
-  });
+    announce('Deine Zahlung wurde gespeichert.');
+  }, { inlineError: true });
 }
 
 for (const tab of tabButtons) {
@@ -538,10 +655,12 @@ window.addEventListener('hashchange', () => {
 });
 window.addEventListener('focus', refresh);
 window.addEventListener('online', refresh);
+window.addEventListener('online', loadMenu);
 window.setInterval(refresh, 30_000);
 restoreRequestDraft();
 renderView();
 refresh();
+loadMenu();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/service-worker.js').catch((error) => console.error('Service worker registration failed:', error));

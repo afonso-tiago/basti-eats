@@ -1,0 +1,2073 @@
+[
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Gemischter Salat",
+    "menuNumber": "70",
+    "description": "Blattsalat-Mix mit Mais, roten Zwiebeln, Möhren, Paprika, Gurken und Tomaten. Dazu drei Brötchen.",
+    "price": 9,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "bunter salat",
+      "gartensalat",
+      "salat mix"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Nizza Salat",
+    "menuNumber": "72",
+    "description": "Blattsalat-Mix mit Thunfisch, roten Zwiebeln, Mais, Gurken und Tomaten. Dazu drei Brötchen.",
+    "price": 10,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "salade niçoise",
+      "salat nizza",
+      "thunfischsalat"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Capricciosa Salat",
+    "menuNumber": "74",
+    "description": "Blattsalat-Mix mit Oliven, Ei, Hinterschinken, Gouda, Gurken und Tomaten. Dazu drei Brötchen.",
+    "price": 10,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "salat capricciosa",
+      "schinken-käse-salat",
+      "salat mit schinken und ei"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Greek Salat",
+    "menuNumber": "76",
+    "description": "Blattsalat-Mix mit Hirtenkäse, Ei, Oliven, milden Peperoni, roten Zwiebeln, Gurken und Tomaten. Dazu drei Brötchen.",
+    "price": 10.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "griechischer salat",
+      "bauernsalat",
+      "salat mit hirtenkäse"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Casa Salat",
+    "menuNumber": "78",
+    "description": "Blattsalat-Mix mit Thunfisch, Hinterschinken, Gouda, Ei, Mais, roten Zwiebeln, Gurken und Tomaten. Dazu drei Brötchen.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "salat casa",
+      "salat mit schinken, thunfisch und ei"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Chicken Salat",
+    "menuNumber": "80",
+    "description": "Blattsalat-Mix mit gegrilltem Hähnchenbrustfilet, gebratenen Champignons, Mais, Möhren, Paprika und Gurken. Dazu drei Brötchen.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "hähnchensalat",
+      "haehnchensalat",
+      "salat mit gegrilltem hähnchen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Drehspieß Salat",
+    "menuNumber": "82",
+    "description": "Blattsalat-Mix mit Drehspießfleisch, Peperoni, Oliven, Mais, Zwiebeln, Gurken und Tomaten. Dazu drei Brötchen.",
+    "price": 12.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "dönersalat",
+      "doener salat",
+      "salat mit dönerfleisch"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Gambas Salat",
+    "menuNumber": "84",
+    "description": "Blattsalat-Mix mit Riesengarnelen, Knoblauch, Rucola, gebratenen Champignons, Paprika, Mais, Gurken und Tomaten. Dazu drei Brötchen.",
+    "price": 12.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "garnelensalat",
+      "shrimp salat",
+      "salat mit riesengarnelen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Gefüllte Panini Cheese",
+    "menuNumber": "50",
+    "description": "Sechs Panini mit Goudafüllung.",
+    "price": 7.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "käsepanini",
+      "käsebrötchen",
+      "pizzabrötchen mit käse"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Gefüllte Panini Country",
+    "menuNumber": "52",
+    "description": "Sechs Panini, gefüllt mit Hinterschinken und Gouda.",
+    "price": 8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "schinkenpanini",
+      "schinken-käse-pizzabrötchen",
+      "pizzabrötchen mit schinken"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Gefüllte Panini Salami",
+    "menuNumber": "54",
+    "description": "Sechs Panini, gefüllt mit Salami und Gouda.",
+    "price": 8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "salamipanini",
+      "salami-pizzabrötchen",
+      "pizzabrötchen mit salami"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Gefüllte Panini Tuna",
+    "menuNumber": "56",
+    "description": "Sechs Panini, gefüllt mit Thunfisch und Gouda.",
+    "price": 8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "thunfischpanini",
+      "thunfisch-pizzabrötchen",
+      "pizzabrötchen mit thunfisch"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Gefüllte Panini Chicago",
+    "menuNumber": "58",
+    "description": "Sechs Panini, gefüllt mit Blattspinat, Hirtenkäse und Gouda.",
+    "price": 8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "spinatpanini",
+      "spinat-käse-pizzabrötchen",
+      "pizzabrötchen mit spinat"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Drehspieß Panini",
+    "menuNumber": "68",
+    "description": "Sechs Panini, gefüllt mit Drehspießfleisch und Gouda.",
+    "price": 8.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "döner-panini",
+      "doener panini",
+      "pizzabrötchen mit dönerfleisch"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Panini Onkel Memo",
+    "menuNumber": "69",
+    "description": "Sechs Panini mit einer Füllung aus türkischer Knoblauchwurst und Gouda.",
+    "price": 8.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "sucuk-panini",
+      "knoblauchwurst-panini",
+      "pizzabrötchen mit sucuk"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Panini mit Kräuterbutter",
+    "menuNumber": "60",
+    "description": "Panini, dazu Kräuterbutter aus eigener Herstellung.",
+    "price": 5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "pizzabrötchen mit kräuterbutter",
+      "pizzabroetchen mit kraeuterbutter",
+      "kräuterbutterbrötchen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Panini mit Aioli",
+    "menuNumber": "62",
+    "description": "Panini, dazu Aioli aus eigener Herstellung.",
+    "price": 5.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "pizzabrötchen mit aioli",
+      "aiolibrötchen",
+      "panini mit knoblauchdip"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Extra Butter Kräuterbutter",
+    "menuNumber": "64",
+    "description": "Zusätzliche Portion Kräuterbutter aus eigener Herstellung.",
+    "price": 1.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "extra kräuterbutter",
+      "kraeuterbutter",
+      "kräuterbutter-dip"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Extra Aioli",
+    "menuNumber": "66",
+    "description": "Zusätzliche Portion Aioli aus eigener Herstellung.",
+    "price": 1.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "aioli extra",
+      "knoblauchdip",
+      "alioli"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Margherita",
+    "menuNumber": "02",
+    "description": "Klassische Pizza mit Gouda und Tomatensauce.",
+    "price": 8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "margarita",
+      "margerita",
+      "käsepizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Funghi",
+    "menuNumber": "03",
+    "description": "Champignons als Belag. Mit Tomatensauce und Gouda.",
+    "price": 9.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "champignonpizza",
+      "pilzpizza",
+      "pizza mit pilzen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Salami",
+    "menuNumber": "04",
+    "description": "Mit Salami belegt. Mit Tomatensauce und Gouda.",
+    "price": 9.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "salamipizza",
+      "pizza mit salami",
+      "salami-pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Schinken",
+    "menuNumber": "05",
+    "description": "Mit Hinterschinken belegt. Mit Tomatensauce und Gouda.",
+    "price": 10.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "schinkenpizza",
+      "pizza mit kochschinken",
+      "pizza prosciutto"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Kansas",
+    "menuNumber": "06",
+    "description": "Belag aus roten Zwiebeln und Thunfisch. Mit Tomatensauce und Gouda.",
+    "price": 10,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "thunfischpizza",
+      "pizza tonno e cipolla",
+      "pizza mit thunfisch und zwiebeln"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Hawaii",
+    "menuNumber": "08",
+    "description": "Hinterschinken und Ananas als Belag. Mit Tomatensauce und Gouda.",
+    "price": 10,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "hawaiipizza",
+      "ananaspizza",
+      "pizza mit schinken und ananas"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Boston",
+    "menuNumber": "10",
+    "description": "Mit Hirtenkäse, Knoblauch und Blattspinat. Mit Tomatensauce und Gouda.",
+    "price": 10.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "spinatpizza",
+      "spinat-hirtenkäse-pizza",
+      "pizza mit spinat und knoblauch"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Mista",
+    "menuNumber": "12",
+    "description": "Belag aus Salami, frischen Champignons und Hinterschinken. Mit Tomatensauce und Gouda.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "mista pizza",
+      "pizza mit schinken, salami und pilzen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Caprese",
+    "menuNumber": "14",
+    "description": "Belag aus frischem Basilikum, frischen Tomaten und Mozzarella. Mit Tomatensauce und Gouda.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "tomate-mozzarella-pizza",
+      "pizza mit mozzarella und basilikum",
+      "caprese-pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Vegetaria",
+    "menuNumber": "16",
+    "description": "Belag aus Knoblauch, frischer Paprika, frischen Champignons und Blattspinat. Mit Tomatensauce und Gouda.",
+    "price": 10.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "vegetarische pizza",
+      "veggie pizza",
+      "gemüsepizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Toronto",
+    "menuNumber": "18",
+    "description": "Mit Döner-Kebapfleisch, milden Peperoni, frischen Tomaten und Hirtenkäse. Mit Tomatensauce und Gouda.",
+    "price": 12,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "dönerpizza mit hirtenkäse",
+      "pizza mit döner und peperoni",
+      "doener pizza toronto"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Denver",
+    "menuNumber": "20",
+    "description": "Mit Thunfisch, milden Peperoni, frischen Tomaten, Hirtenkäse und roten Zwiebeln. Mit Tomatensauce und Gouda.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "thunfischpizza mit hirtenkäse",
+      "pizza mit thunfisch und peperoni"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Atlanta",
+    "menuNumber": "22",
+    "description": "Mit Sauce Hollandaise, Brokkoli und Hähnchenbrustfilet. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "hähnchen-brokkoli-pizza",
+      "pizza mit hähnchen und hollandaise",
+      "atlanta pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza 4 Stagioni",
+    "menuNumber": "24",
+    "description": "Mit Hinterschinken, frischen Champignons, Salami und Thunfisch. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "quattro stagioni",
+      "vier jahreszeiten",
+      "4-jahreszeiten-pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Memo",
+    "menuNumber": "26",
+    "description": "Mit Mozzarella, Garnelen, Hinterschinken, Knoblauch, frischer Paprika und frischen Champignons. Mit Tomatensauce und Gouda.",
+    "price": 12,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "memo pizza",
+      "pizza des hauses",
+      "pizza mit garnelen und schinken"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Calzone",
+    "menuNumber": "28",
+    "description": "Zusammengeklappte Pizza mit Hinterschinken, frischen Champignons und Thunfisch als Füllung. Mit Tomatensauce und Gouda.",
+    "price": 12.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "pizzatasche",
+      "gefüllte pizza",
+      "calzone mit thunfisch"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Barbecue",
+    "menuNumber": "30",
+    "description": "Hähnchenbrustfilet mit Mais, Zwiebeln, Paprika und Barbecuesauce. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "bbq-pizza",
+      "bbq chicken pizza",
+      "pizza mit hähnchen und bbq-sauce"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Texas",
+    "menuNumber": "32",
+    "description": "Mit Barbecuesauce, Bacon, roten Zwiebeln und Bratkartoffeln. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "kartoffelpizza",
+      "bbq pizza mit bacon",
+      "pizza mit bratkartoffeln"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Luftikus",
+    "menuNumber": "34",
+    "description": "Mit Serrano-Schinken, Parmesan in Spänen und Rucola. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "serrano-pizza",
+      "pizza mit serrano und rucola",
+      "luftikus pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Delhi",
+    "menuNumber": "36",
+    "description": "Hähnchenbrustfilet, Ananas und Brokkoli mit Currysauce. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "currypizza",
+      "chicken curry pizza",
+      "pizza mit curry und ananas"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza New York",
+    "menuNumber": "38",
+    "description": "Mit Spinat, frischen Champignons, Hinterschinken und Thunfisch. Mit Tomatensauce und Gouda.",
+    "price": 12,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "pizza mit thunfisch, schinken und spinat",
+      "new york pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Hick Hack",
+    "menuNumber": "40",
+    "description": "Mit Barbecuesauce, Hackfleisch, Bacon, Hinterschinken und Salami. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "hackfleischpizza",
+      "pizza mit hack und bacon",
+      "hick-hack-pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Quattro Formaggio",
+    "menuNumber": "41",
+    "description": "Belag aus vier Käsesorten. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "vier-käse-pizza",
+      "quattro formaggi pizza",
+      "4-käse-pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Salamino",
+    "menuNumber": "42",
+    "description": "Mit Basilikum, Mozzarella und Peperonisalami. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "pizza mit peperonisalami und mozzarella",
+      "salamino pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Italia",
+    "menuNumber": "43",
+    "description": "Mit Parmaschinken, Rucola, frisch gehobeltem Parmesan und Mozzarella. Mit Tomatensauce und Gouda.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "parmaschinken-pizza",
+      "pizza mit parma und rucola",
+      "rucola-parmesan-pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Verdura",
+    "menuNumber": "45",
+    "description": "Mit Krabben, Knoblauch, Zwiebeln und Spinat. Mit Tomatensauce und Gouda.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "krabbenpizza",
+      "pizza mit krabben und spinat",
+      "verdura pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Volcano",
+    "menuNumber": "46",
+    "description": "Mit scharfen Jalapeños, Thunfisch und Salami. Mit Tomatensauce und Gouda.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "pizza vulcano",
+      "pizza mit thunfisch und jalapeños",
+      "scharfe thunfischpizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Alua",
+    "menuNumber": "47",
+    "description": "Mit Ananas und Thunfisch. Mit Tomatensauce und Gouda.",
+    "price": 10.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "thunfisch-ananaspizza",
+      "pizza mit tonno und ananas",
+      "alua pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Diavolo",
+    "menuNumber": "48",
+    "description": "Mit Oliven, scharfen Jalapeños und Peperonisalami. Mit Tomatensauce und Gouda.",
+    "price": 10.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "pizza diavola",
+      "scharfe pizza mit oliven",
+      "pizza mit peperonisalami und jalapeños"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Onkel Memo",
+    "menuNumber": "49",
+    "description": "Mit Peperoni, roten Zwiebeln, Hirtenkäse und türkischer Knoblauchwurst. Mit Tomatensauce und Gouda.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "sucukpizza",
+      "sucuk-pizza",
+      "pizza mit knoblauchwurst"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Party-Pizza Margherita (60x40cm)",
+    "menuNumber": null,
+    "description": "Große Margherita mit Gouda und Tomatensauce, 60 × 40 cm.",
+    "price": 30,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "partypizza",
+      "blechpizza",
+      "familienpizza margherita",
+      "pizza 60 x 40"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Burak Medium",
+    "menuNumber": "01",
+    "description": "Mit Sauce Hollandaise, Pommes und Drehspießfleisch.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "burak pizza",
+      "pommespizza",
+      "pizza mit döner und pommes"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Berlin Medium",
+    "menuNumber": "503",
+    "description": "Mit Hirtenkäse, Peperoni, Zwiebeln und Drehspießfleisch.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "berlin pizza",
+      "pizza mit döner, peperoni und hirtenkäse"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Jeremy Medium",
+    "menuNumber": "504",
+    "description": "Mit Hirtenkäse und Drehspießfleisch auf Sauce Hollandaise.",
+    "price": 10,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "jeremy pizza",
+      "pizza mit döner, hollandaise und hirtenkäse"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Lovers Memo I Medium",
+    "menuNumber": "505",
+    "description": "Mit roten Zwiebeln, Salami und Bacon.",
+    "price": 10,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "memo lovers 1",
+      "pizza mit bacon, salami und roten zwiebeln"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Lovers Memo II Medium",
+    "menuNumber": "506",
+    "description": "Mit frischen Tomatenscheiben, Paprika und frischen Champignons.",
+    "price": 10,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "memo lovers 2",
+      "pizza mit champignons, paprika und tomaten"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Mexico Medium",
+    "menuNumber": "509",
+    "description": "Mit Sauce Hollandaise, roten Zwiebeln, Jalapeños und Hähnchenbrustfilet.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "mexiko pizza",
+      "pizza mexicana",
+      "scharfe hähnchenpizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Creme Fraiche Medium",
+    "menuNumber": "510",
+    "description": "Lachsfilet mit Crème fraîche, Knoblauch und Blattspinat.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "crème-fraîche-pizza",
+      "lachs-spinat-pizza",
+      "lachspizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Caribbean Chicken Lovers Medium",
+    "menuNumber": "511",
+    "description": "Gegrilltes Hähnchenfilet in Marinade, dazu frische Champignons und Ananas als Belag.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "caribbean chicken pizza",
+      "pizza mit grillhähnchen und ananas"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pizza Maya Medium",
+    "menuNumber": "512",
+    "description": "Mit Sauce Hollandaise, Drehspießfleisch, Mais und Brokkoli.",
+    "price": 12.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "maya pizza",
+      "pizza mit döner, brokkoli und mais"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Familien-Angebot I",
+    "menuNumber": null,
+    "description": "Vier frei wählbare Medium-Pizzen, ein kleiner gemischter Salat und ein Softdrink nach Wahl (1 l).",
+    "price": 39,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "familienangebot 1",
+      "4-pizzen-menü",
+      "pizzapaket mit salat"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Familien-Angebot II",
+    "menuNumber": null,
+    "description": "Ein Drehspießteller und Currywurst mit Pommes, dazu je ein Nudelgericht, eine Medium-Pizza und ein Softdrink (1 l) nach Wahl.",
+    "price": 41,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "familienangebot 2",
+      "kombimenü mit döner und pizza",
+      "familienmenü mit currywurst"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Spaghetti Bolognese",
+    "menuNumber": "90",
+    "description": "Mit hausgemachter Rinderfleischsauce. Dazu drei Brötchen.",
+    "price": 10.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "spaghetti bolo",
+      "spag bol",
+      "spaghetti mit hackfleischsauce"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Spaghetti Carbonara",
+    "menuNumber": "91",
+    "description": "Mit Ei und Hinterschinken in einer Sahnesauce. Dazu drei Brötchen.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "spaghetti mit schinken-sahne-sauce",
+      "carbonara nudeln"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Spaghetti Gambaretti",
+    "menuNumber": "92",
+    "description": "Riesengarnelen in Weißweinsauce mit Parmesan, Rucola, Knoblauch, frischen Kräutern, roten Zwiebeln und frischen Tomaten. Dazu drei Brötchen.",
+    "price": 13.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "garnelenspaghetti",
+      "spaghetti mit scampi",
+      "spaghetti mit riesengarnelen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Penne Arrabiata",
+    "menuNumber": "93",
+    "description": "Tomatensauce mit Knoblauch, scharfen Peperoni, frischem Basilikum, roten Zwiebeln und frischen Tomaten. Dazu drei Brötchen.",
+    "price": 10.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "penne all'arrabbiata",
+      "arrabbiata",
+      "penne mit scharfer tomatensauce"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Penne Quattro Formaggio",
+    "menuNumber": "94",
+    "description": "Sahnesauce mit Parmesan, Mozzarella, Gorgonzola und Gouda. Dazu drei Brötchen.",
+    "price": 12,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "vier-käse-nudeln",
+      "penne ai quattro formaggi",
+      "4-käse-penne"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Penne San Marino",
+    "menuNumber": "95",
+    "description": "Hähnchenbrustfilet und frische Champignons in einer Sahnesauce mit Curry. Dazu drei Brötchen.",
+    "price": 12,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "curry-penne",
+      "nudeln mit hähnchen und currysahne",
+      "hähnchennudeln"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Penne Rahm",
+    "menuNumber": "89",
+    "description": "Mit Döner-Kebapfleisch und Knoblauch in einer Rahmsauce. Dazu drei Brötchen.",
+    "price": 13,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "dönernudeln mit rahm",
+      "rahmpenne",
+      "nudeln mit dönerfleisch und rahmsauce"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Tortellini alla Panna",
+    "menuNumber": "96",
+    "description": "Tortellini mit Schweinefleischfüllung, dazu Sahnesauce mit Hinterschinken. Dazu drei Brötchen.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "tortellini mit schinken-sahne-sauce",
+      "schinken-sahne-tortellini",
+      "tortellini panna"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Tagliatelle della Chef",
+    "menuNumber": "98",
+    "description": "Riesengarnelen mit Knoblauch und Paprika in einer Sahnesauce mit Curry. Dazu drei Brötchen.",
+    "price": 13,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "tagliatelle mit gambas",
+      "garnelen-bandnudeln",
+      "tagliatelle mit curry-garnelen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Tagliatelle al Salmone",
+    "menuNumber": "99",
+    "description": "Mit Lachsfilet und Knoblauch in einer Sahnesauce. Dazu drei Brötchen.",
+    "price": 13.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "lachs-tagliatelle",
+      "bandnudeln mit lachs",
+      "lachsnudeln"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Penne al Forno",
+    "menuNumber": "110",
+    "description": "Penne mit Rinderfleischsauce nach Rezept des Hauses.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "überbackene penne bolognese",
+      "penne mit hackfleischsauce",
+      "penne aus dem ofen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Vegetaria al Forno",
+    "menuNumber": "111",
+    "description": "Penne in Tomaten-Sahne-Sauce mit Knoblauch, Tomaten, Brokkoli und frischen Champignons.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "vegetarischer nudelauflauf",
+      "veggie auflauf",
+      "überbackene gemüsepenne"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Kartoffel-Gratin",
+    "menuNumber": "112",
+    "description": "Gratin aus Kartoffeln, Brokkoli und Hinterschinken mit Sauce Hollandaise.",
+    "price": 12,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "kartoffelgratin",
+      "kartoffelauflauf",
+      "kartoffelauflauf mit schinken und brokkoli"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Lasagne",
+    "menuNumber": "114",
+    "description": "Geschichtete Nudelplatten mit Rinderfleischsauce.",
+    "price": 12,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "lasagna",
+      "rinderlasagne",
+      "lasagne bolognese"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Broccoli al Forno",
+    "menuNumber": "115",
+    "description": "Tortellini mit Brokkoli und Hinterschinken in einer Sahnesauce.",
+    "price": 12,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "brokkoli-auflauf",
+      "broccoli auflauf",
+      "überbackene tortellini mit brokkoli"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Kentucky al Forno",
+    "menuNumber": "117",
+    "description": "Penne mit Hähnchenbrustfilet, frischen Tomaten, frischer Paprika und Brokkoli in Tomaten-Sahne-Sauce.",
+    "price": 12.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "hähnchenauflauf",
+      "chicken nudelauflauf",
+      "überbackene penne mit hähnchen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Drehspieß Auflauf",
+    "menuNumber": "118",
+    "description": "Penne mit Zwiebeln und Drehspießfleisch in einer Sauce aus Tomaten und Sahne.",
+    "price": 12,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "dönerauflauf",
+      "doener auflauf",
+      "überbackene nudeln mit döner"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Drehspieß Tasche",
+    "menuNumber": "130",
+    "description": "Kalbfleisch in der Tasche, dazu Tzatziki und Salat.",
+    "price": 7,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "döner",
+      "doener",
+      "döner im fladenbrot",
+      "dönertasche"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Drehspieß Rolle",
+    "menuNumber": "132",
+    "description": "Gerollt mit Kalbfleisch, Tzatziki und Salat.",
+    "price": 8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "dürüm",
+      "dueruem",
+      "dönerrolle",
+      "döner wrap"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Drehspieß Portion",
+    "menuNumber": "134",
+    "description": "Eine Portion Drehspießfleisch vom Kalb ohne Beilagen.",
+    "price": 9.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "portion dönerfleisch",
+      "dönerfleisch pur",
+      "döner ohne beilage"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Drehspieß Teller",
+    "menuNumber": "136",
+    "description": "Kalbfleisch vom Drehspieß, serviert mit Tzatziki und Pommes.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "dönerteller",
+      "doener teller",
+      "döner mit pommes"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Drehspieß Teller (mit Salat)",
+    "menuNumber": "138",
+    "description": "Kalbfleisch vom Drehspieß, serviert mit Tzatziki, gemischtem Salat und Pommes.",
+    "price": 12.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "dönerteller mit salat",
+      "doener teller mit salat",
+      "döner mit pommes und salat"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Memo Drehspieß Pfanne",
+    "menuNumber": "142",
+    "description": "Kalbfleisch vom Drehspieß mit Champignons, gebratenen Zwiebeln und Sauce Hollandaise, mit Käse gratiniert. Dazu Pommes.",
+    "price": 15,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "dönerpfanne",
+      "doener pfanne",
+      "döner überbacken"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pomm Drehspieß I",
+    "menuNumber": "520",
+    "description": "Pommes und Kalbfleisch vom Drehspieß mit Tzatziki.",
+    "price": 8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "pomm-döner",
+      "pommdöner",
+      "dönerbox",
+      "pomm döner 1"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pomm Drehspieß II",
+    "menuNumber": "521",
+    "description": "Kalbfleisch vom Drehspieß mit Pommes, Salat, Cocktailsauce und Tzatziki.",
+    "price": 8.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "pomm döner 2",
+      "dönerbox mit salat",
+      "dönerbox mit cocktailsauce"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Türkische Pizza",
+    "menuNumber": "152",
+    "description": "Türkische Pizza mit Tzatziki und gemischtem Salat.",
+    "price": 7,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "lahmacun",
+      "lahmacun ohne dönerfleisch",
+      "lahmacun mit salat"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Türkische Pizza mit Fleisch",
+    "menuNumber": "154",
+    "description": "Türkische Pizza mit Tzatziki, gemischtem Salat und Drehspießfleisch.",
+    "price": 8.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "lahmacun mit döner",
+      "lahmacun mit fleisch",
+      "türkische pizza mit dönerfleisch"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Falafel Sandwich",
+    "menuNumber": "160",
+    "description": "Drei Falafel im Brot mit Cocktailsauce, gemischtem Salat und Zwiebeln.",
+    "price": 7,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "falafel im brot",
+      "falafeltasche",
+      "falafel-döner"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Falafel Teller",
+    "menuNumber": "162",
+    "description": "Fünf Falafel mit Pommes, Cocktailsauce, gemischtem Salat und Zwiebeln.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "falafelteller",
+      "falafel mit pommes",
+      "falafel menü"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Schnitzel Wiener Art",
+    "menuNumber": "170",
+    "description": "Unpaniertes Schnitzel mit Zitrone. Vom Schwein. Als Beilage stehen kleiner Salat, Pommes oder Kroketten auf der Karte.",
+    "price": 10.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "wiener schnitzel",
+      "schnitzel natur",
+      "schnitzel mit zitrone"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Förster-Rahmenschnitzel",
+    "menuNumber": "172",
+    "description": "Mit Champignons und gebratenen Zwiebeln. Vom Schwein. Als Beilage stehen kleiner Salat, Pommes oder Kroketten auf der Karte.",
+    "price": 12.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "rahmschnitzel",
+      "försterschnitzel",
+      "schnitzel mit champignons und zwiebeln"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Schnitzel Jäger Art",
+    "menuNumber": "174",
+    "description": "Serviert mit Jägersauce. Vom Schwein. Als Beilage stehen kleiner Salat, Pommes oder Kroketten auf der Karte.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "jägerschnitzel",
+      "jaegerschnitzel",
+      "schnitzel mit jägersauce"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Schnitzel Paprika",
+    "menuNumber": "176",
+    "description": "Serviert mit Paprikasauce. Vom Schwein. Als Beilage stehen kleiner Salat, Pommes oder Kroketten auf der Karte.",
+    "price": 11.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "paprikaschnitzel",
+      "schnitzel mit paprikasoße"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Schnitzel Hawaii",
+    "menuNumber": "178",
+    "description": "Mit Ananas und Hinterschinken, unter einer gratinierten Käseschicht. Vom Schwein. Als Beilage stehen kleiner Salat, Pommes oder Kroketten auf der Karte.",
+    "price": 12.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "hawaiischnitzel",
+      "schnitzel mit ananas",
+      "überbackenes schnitzel hawaii"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Schnitzel Spezial",
+    "menuNumber": "180",
+    "description": "Mit Rucola, Mozzarella und Serrano-Schinken. Vom Schwein. Als Beilage stehen kleiner Salat, Pommes oder Kroketten auf der Karte.",
+    "price": 12.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "schnitzel mit serrano und rucola",
+      "mozzarella-schnitzel"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Memo Schnitzel",
+    "menuNumber": "182",
+    "description": "Mit Sauce Hollandaise, Champignons und Brokkoli, mit Käse gratiniert. Vom Schwein. Als Beilage stehen kleiner Salat, Pommes oder Kroketten auf der Karte.",
+    "price": 13.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "schnitzel memo",
+      "hollandaise-schnitzel",
+      "schnitzel mit brokkoli und käse"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Hamburger",
+    "menuNumber": "230",
+    "description": "Burger mit Sauce, Gurken, Tomaten und Salat.",
+    "price": 5.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "classic burger",
+      "burger ohne käse"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Cheeseburger",
+    "menuNumber": "232",
+    "description": "Burger mit Käse, Sauce, Gurken, Tomaten und Salat.",
+    "price": 6,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "käseburger",
+      "cheese burger",
+      "burger mit käse"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Hamburger XXL",
+    "menuNumber": "234",
+    "description": "XXL-Burger mit Sauce, Gurken, Tomaten und Salat.",
+    "price": 10,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "xxl burger",
+      "großer hamburger",
+      "big burger"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Cheeseburger XXL",
+    "menuNumber": "236",
+    "description": "XXL-Burger mit Käse, Sauce, Gurken, Tomaten und Salat.",
+    "price": 11,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "xxl käseburger",
+      "großer cheeseburger",
+      "big cheeseburger"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Bratwurst",
+    "menuNumber": "200",
+    "description": "Bratwurst, serviert mit Senf und einem Brötchen.",
+    "price": 5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "bratwurst im brötchen",
+      "bratwurst mit senf",
+      "wurstbrötchen"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Currywurst",
+    "menuNumber": "202",
+    "description": "Wurst in Currysauce, dazu ein Brötchen.",
+    "price": 5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "currywurst im brötchen",
+      "currywurst mit brot"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Currywurst mit Pommes",
+    "menuNumber": "204",
+    "description": "Pommes zur Wurst mit Currysauce.",
+    "price": 6,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "curry pommes",
+      "currywurst pommes",
+      "currywurst mit fritten"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Doppel Currywurst mit Pommes",
+    "menuNumber": "205",
+    "description": "Doppelte Portion Currywurst, dazu Pommes.",
+    "price": 10,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "doppelte currywurst mit pommes",
+      "2 currywürste mit pommes",
+      "doppelcurrywurst"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Jägerwurst mit Pommes",
+    "menuNumber": "206",
+    "description": "Jägerwurst mit einer Portion Pommes.",
+    "price": 8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "jägerwurst mit fritten",
+      "jaegerwurst pommes"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Paprikawurst mit Pommes",
+    "menuNumber": "208",
+    "description": "Paprikawurst mit einer Portion Pommes.",
+    "price": 8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "paprikawurst mit fritten",
+      "paprikawurst pommes"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Schlemmerwurst",
+    "menuNumber": "210",
+    "description": "Wurst mit Pommes, Röstzwiebeln und zwei Saucen (Curry und Hamburger).",
+    "price": 8.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "schlemmer wurst",
+      "wurst mit röstzwiebeln und pommes"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Kids-Box",
+    "menuNumber": "260",
+    "description": "Vier Hähnchennuggets mit Pommes. Inklusive Getränk und Überraschung.",
+    "price": 8.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "kinderbox",
+      "kidsbox",
+      "kinder-nuggets",
+      "kindermenü mit nuggets"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Kids Pizzini",
+    "menuNumber": "262",
+    "description": "Eine kleine Pizza nach Wahl, entweder Salami oder Margherita. Inklusive Getränk und Überraschung.",
+    "price": 8.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "kinderpizza",
+      "minipizza",
+      "kids pizza"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Kids Drehspieß",
+    "menuNumber": "264",
+    "description": "Drehspießfleisch als Kinderportion, dazu Pommes. Inklusive Getränk und Überraschung.",
+    "price": 8.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "kinderdöner",
+      "kinder-dönerteller",
+      "kids döner"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pommes Frites klein",
+    "menuNumber": "220",
+    "description": null,
+    "price": 3,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "kleine pommes",
+      "portion pommes klein",
+      "kleine fritten"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Pommes Frites groß",
+    "menuNumber": "222",
+    "description": null,
+    "price": 3.8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "große pommes",
+      "portion pommes groß",
+      "grosse fritten"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Chicken Nuggets (9 Stück)",
+    "menuNumber": "223",
+    "description": "Neun Hähnchennuggets mit Pommes und zwei Saucen.",
+    "price": 9.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "nuggets mit pommes",
+      "hähnchennuggets",
+      "9er nuggets"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Ketchup",
+    "menuNumber": "225",
+    "description": null,
+    "price": 0.8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "tomatenketchup",
+      "ketschup",
+      "catsup"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Mayonnaise",
+    "menuNumber": "225",
+    "description": null,
+    "price": 0.8,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "mayo",
+      "majo",
+      "pommes mayo"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Tzatziki",
+    "menuNumber": "227",
+    "description": null,
+    "price": 4.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "tsatsiki",
+      "zaziki",
+      "tzatziki-dip"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Scharfe Sauce",
+    "menuNumber": "228",
+    "description": null,
+    "price": 3.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "scharfe soße",
+      "chilisauce",
+      "hot sauce"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Baklava",
+    "menuNumber": "600",
+    "description": null,
+    "price": 1.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "baklawa",
+      "türkisches blätterteiggebäck",
+      "baklavas"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Apfelschorle 1,0l",
+    "menuNumber": "402",
+    "description": null,
+    "price": 3.85,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "apfelschorle 1 liter",
+      "große apfelschorle",
+      "apfelschorle 1000 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Fanta 1,0l",
+    "menuNumber": "403",
+    "description": null,
+    "price": 3.85,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "fanta 1 liter",
+      "große fanta",
+      "orangenfanta 1 l"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Sprite 1,0l",
+    "menuNumber": "404",
+    "description": null,
+    "price": 3.85,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "sprite 1 liter",
+      "große sprite",
+      "sprite 1000 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Mezzo Mix 1,0l",
+    "menuNumber": "405",
+    "description": null,
+    "price": 3.85,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "mezzo 1 liter",
+      "mezzo mix groß",
+      "cola-mix 1 l"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Coca Cola 1,0l",
+    "menuNumber": "406",
+    "description": null,
+    "price": 3.85,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "cola 1 liter",
+      "große cola",
+      "coke 1l"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Coca Cola Light 1,0l",
+    "menuNumber": "407",
+    "description": null,
+    "price": 3.85,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "cola light 1 liter",
+      "diet coke 1l",
+      "große cola light"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Uludag 0,5l",
+    "menuNumber": "420",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "uludağ 500 ml",
+      "großes uludag",
+      "gazoz 0,5 l"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Apfelschorle 0,5l",
+    "menuNumber": "409",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "apfelschorle 500 ml",
+      "kleine apfelschorle",
+      "apfelschorle halber liter"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Fanta 0,5l",
+    "menuNumber": "410",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "fanta 500 ml",
+      "kleine fanta",
+      "orangenfanta 0,5 l"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Sprite 0,5l",
+    "menuNumber": "411",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "sprite 500 ml",
+      "kleine sprite",
+      "sprite halber liter"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Mezzo Mix 0,5l",
+    "menuNumber": "412",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "mezzo 500 ml",
+      "mezzo mix klein",
+      "cola-mix 0,5 l"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Coca Cola 0,5l",
+    "menuNumber": "413",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "cola 500 ml",
+      "kleine cola",
+      "coke 0,5l"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Coca Cola Light 0,5l",
+    "menuNumber": "414",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "cola light 500 ml",
+      "diet coke 0,5l",
+      "kleine cola light"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Wasser 1,0l",
+    "menuNumber": "415",
+    "description": null,
+    "price": 3.55,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "mineralwasser 1 liter",
+      "wasser 1000 ml",
+      "großes wasser"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Ayran 0,25l",
+    "menuNumber": "421",
+    "description": null,
+    "price": 1.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "ayran 250 ml",
+      "joghurtgetränk",
+      "türkischer joghurtdrink"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Durstlöscher 0,5l",
+    "menuNumber": "422",
+    "description": null,
+    "price": 1.5,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "durstlöscher 500 ml",
+      "durstloescher",
+      "dursti"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Ice Tee 0,33l",
+    "menuNumber": "423",
+    "description": null,
+    "price": 2.75,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "eistee 330 ml",
+      "ice tea 0,33 l",
+      "kleiner eistee"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Fuze Ice Tee 0,5l",
+    "menuNumber": "424",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "fuze tea",
+      "fuze eistee",
+      "eistee 500 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Fass Brause 0,33l",
+    "menuNumber": "425",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "fassbrause",
+      "fassbrause 330 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Uludag 0,33l",
+    "menuNumber": "426",
+    "description": null,
+    "price": 2.75,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "uludağ 330 ml",
+      "kleines uludag",
+      "gazoz 0,33 l"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Fritz Cola 0,33l",
+    "menuNumber": "427",
+    "description": null,
+    "price": 3.25,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "fritz-kola",
+      "fritzkola",
+      "fritz kola 330 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Red Bull 0,25l",
+    "menuNumber": "428",
+    "description": null,
+    "price": 3.75,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "redbull",
+      "red bull 250 ml",
+      "energydrink"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Früh Bier 0,5l",
+    "menuNumber": "400",
+    "description": null,
+    "price": 3.28,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "früh kölsch",
+      "frueh koelsch",
+      "früh 500 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Gilden 0,5l",
+    "menuNumber": "400",
+    "description": null,
+    "price": 3.28,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "gilden kölsch",
+      "gilden koelsch",
+      "gilden 500 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Reissdorf 0,5l",
+    "menuNumber": "400",
+    "description": null,
+    "price": 3.28,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "reissdorf kölsch",
+      "reissdorf koelsch",
+      "reissdorf 500 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Bitburger 0,5l",
+    "menuNumber": "400",
+    "description": null,
+    "price": 3.28,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "bitburger pils",
+      "bit 0,5l",
+      "bitburger 500 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Malzbier 0,5l",
+    "menuNumber": "400",
+    "description": null,
+    "price": 3.28,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "malztrunk",
+      "malzgetränk",
+      "malzbier 500 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Rotwein trocken 0,75l",
+    "menuNumber": "417",
+    "description": null,
+    "price": 14,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "trockener rotwein",
+      "flasche rotwein",
+      "rotwein 750 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Weißwein trocken 0,75l",
+    "menuNumber": "418",
+    "description": null,
+    "price": 14,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "trockener weisswein",
+      "flasche weißwein",
+      "weißwein 750 ml"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
+    "name": "Wodka 0,75l",
+    "menuNumber": "419",
+    "description": null,
+    "price": 15,
+    "lastUpdated": "2026-12-10",
+    "source": "https://pizzeria-memo.de/",
+    "searchAliases": [
+      "vodka",
+      "wodka 750 ml",
+      "flasche wodka"
+    ]
+  }
+]

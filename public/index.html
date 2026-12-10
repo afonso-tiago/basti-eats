@@ -26,6 +26,8 @@
     <symbol id="trash" viewBox="0 0 24 24"><path d="M4 6h16m-10 0V4h4v2M6 6l1 14h10l1-14M10 10v6m4-6v6"/></symbol>
     <symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h13a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7"/><path d="M21 13h-5a1 1 0 0 0 0 2h5"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z"/></symbol>
   </svg>
   <header class="topbar" id="topbar" hidden>
     <div class="topbar-content">
@@ -65,8 +67,8 @@
         <form id="request-form" class="inline-form" aria-label="Neue Bestellung" novalidate>
           <div class="request-field">
             <label class="sr-only" for="request-text">Deine Bestellung</label>
-            <input id="request-text" name="text" type="text" maxlength="200" required autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="request-suggestions" aria-expanded="false">
-            <ul id="request-suggestions" class="suggestions" role="listbox" aria-label="Frühere Bestellungen" hidden></ul>
+            <input id="request-text" name="text" type="text" maxlength="200" required autocomplete="off" placeholder="Menü oder eigene Bestellung" role="combobox" aria-autocomplete="list" aria-controls="request-suggestions" aria-expanded="false">
+            <ul id="request-suggestions" class="suggestions" role="listbox" aria-label="Menü und frühere Bestellungen" hidden></ul>
           </div>
           <button class="add-button request-submit" id="add-button" type="submit" aria-label="Bestellung hinzufügen" title="Bestellung hinzufügen" disabled><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
         </form>
@@ -96,5 +98,30 @@
     </div>
     <noscript><p>Aktiviere JavaScript, um die Bestellübersicht zu nutzen.</p></noscript>
   </main>
+  <dialog class="payment-dialog" id="payment-dialog" aria-labelledby="payment-title" aria-describedby="payment-explanation">
+    <form class="payment-editor" novalidate>
+      <h2 id="payment-title">Zahlung eintragen</h2>
+      <fieldset class="payment-modes" aria-label="Art der Zahlung">
+        <label><input type="radio" name="payment-kind" value="paid" checked><span>Bezahlt</span></label>
+        <label><input type="radio" name="payment-kind" value="receive"><span>Geld anfordern</span></label>
+      </fieldset>
+      <p class="payment-description" id="payment-explanation">
+        <span id="payment-explanation-paid">Wie viel hast du für deine Bestellung bezahlt?<span id="payment-recipients"></span><span id="payment-paid-subtotal"></span></span>
+        <span id="payment-explanation-receive" aria-hidden="true">Wie viel sollen dir die anderen zurückzahlen?<span id="payment-receive-subtotal"></span></span>
+      </p>
+      <div class="amount-entry">
+        <label for="payment-amount">Betrag<span class="sr-only"> in Euro</span></label>
+        <div class="amount-text-entry">
+          <input type="text" inputmode="decimal" id="payment-amount" autocomplete="off" maxlength="7" placeholder="0,00" aria-describedby="payment-error" required autofocus>
+          <span aria-hidden="true">€</span>
+        </div>
+      </div>
+      <p id="payment-error" class="payment-error" role="alert"></p>
+      <footer class="payment-editor-actions">
+        <button class="payment-cancel" type="button" id="payment-cancel">Abbrechen</button>
+        <button class="add-button" type="submit" id="payment-save">Speichern</button>
+      </footer>
+    </form>
+  </dialog>
 </body>
 </html>

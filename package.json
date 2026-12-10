@@ -6,6 +6,7 @@
   "engines": { "node": "22.x" },
   "scripts": {
     "dev": "node --watch server/dev.js",
-    "start": "node server/dev.js"
+    "start": "node server/dev.js",
+    "test": "node --test"
   }
 }

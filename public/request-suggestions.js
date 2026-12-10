@@ -1,12 +1,19 @@
-import { requestTextKey } from './request-text.js';
+import { formatEuros } from './payments.js';
 
-export function setupRequestSuggestions(input, list, getRequests, onSelect) {
+function cell(className, text) {
+  const span = document.createElement('span');
+  span.className = className;
+  span.textContent = text;
+  return span;
+}
+
+export function setupRequestSuggestions(input, list, find, onSelect) {
   let options = [];
   let active = -1;
-  let query = null;
+  let isOpen = false;
 
   function close() {
-    query = null;
+    isOpen = false;
     list.hidden = true;
     input.setAttribute('aria-expanded', 'false');
     input.removeAttribute('aria-activedescendant');
@@ -14,31 +21,34 @@ export function setupRequestSuggestions(input, list, getRequests, onSelect) {
   }
 
   function select(option) {
-    input.value = option.textContent;
-    onSelect();
+    input.value = option.result.text;
+    onSelect(option.result.item);
     input.focus({ preventScroll: true });
     close();
   }
 
   function open(search = '') {
     if (input.readOnly) return;
-    query = requestTextKey(search);
-    const requests = [...getRequests()].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    isOpen = true;
     const content = document.createDocumentFragment();
     options = [];
-    const seen = new Set();
-    for (const { text } of requests) {
-      const key = requestTextKey(text);
-      if (seen.has(key) || !key.includes(query)) continue;
-      seen.add(key);
-      const option = document.createElement('li');
-      option.id = `request-suggestion-${options.length}`;
-      option.setAttribute('role', 'option');
-      option.setAttribute('aria-selected', 'false');
-      option.textContent = text;
-      option.addEventListener('click', () => select(option));
+    for (const result of find(search)) {
+      const { text, item } = result;
+      const row = document.createElement('li');
+      row.id = `request-suggestion-${options.length}`;
+      row.setAttribute('role', 'option');
+      row.setAttribute('aria-selected', 'false');
+      if (item) {
+        row.className = 'catalog-line';
+        row.append(cell('catalog-price', formatEuros(item.priceCents)),
+          cell('catalog-name', text), cell('catalog-restaurant', item.restaurantName));
+      } else {
+        row.append(cell('catalog-name', text));
+      }
+      const option = { row, result };
+      row.addEventListener('click', () => select(option));
       options.push(option);
-      content.append(option);
+      content.append(row);
     }
     active = -1;
     input.removeAttribute('aria-activedescendant');
@@ -49,7 +59,7 @@ export function setupRequestSuggestions(input, list, getRequests, onSelect) {
   }
 
   function showAll() {
-    if (query !== '') open();
+    if (!isOpen) open(input.value);
   }
 
   input.addEventListener('focus', showAll);
@@ -73,17 +83,17 @@ export function setupRequestSuggestions(input, list, getRequests, onSelect) {
       return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    if (list.hidden) open();
+    if (list.hidden) open(input.value);
     if (list.hidden) return;
     event.preventDefault();
-    options[active]?.setAttribute('aria-selected', 'false');
+    options[active]?.row.setAttribute('aria-selected', 'false');
     if (event.key === 'ArrowDown') active = (active + 1) % options.length;
     else active = active <= 0 ? options.length - 1 : active - 1;
-    const option = options[active];
-    option.setAttribute('aria-selected', 'true');
-    input.setAttribute('aria-activedescendant', option.id);
-    option.scrollIntoView({ block: 'nearest' });
+    const { row } = options[active];
+    row.setAttribute('aria-selected', 'true');
+    input.setAttribute('aria-activedescendant', row.id);
+    row.scrollIntoView({ block: 'nearest' });
   });
 
-  return { close, refresh: () => { if (query !== null) open(query); } };
+  return { close, refresh: () => { if (isOpen) open(input.value); } };
 }

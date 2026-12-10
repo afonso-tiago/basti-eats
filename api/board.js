@@ -1,8 +1,14 @@
 import { randomUUID } from 'node:crypto';
+import { createCatalog } from '../public/catalog.js';
 import { maxNameLength, userFromName } from '../public/identity.js';
+import menu from '../public/menu.json' with { type: 'json' };
+import { maxPaymentCents } from '../public/payments.js';
 import { maxRequestLength } from '../public/request-text.js';
+import restaurants from '../public/restaurants.json' with { type: 'json' };
 import { boardDay, timeZone } from '../server/board.js';
 import { getStore } from '../server/storage.js';
+
+const catalog = createCatalog(menu, restaurants);
 
 function json(data, status = 200, headers) {
   return Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
@@ -18,8 +24,9 @@ export async function handleBoard(request) {
 
   try {
     if (method === 'GET') {
-      const requests = (await getStore().list()).map(present);
-      return json({ today: boardDay(), timeZone, requests });
+      const store = getStore();
+      const [requests, payments] = await Promise.all([store.list(), store.listPayments()]);
+      return json({ today: boardDay(), timeZone, requests: requests.map(present), payments });
     }
 
     if (method !== 'POST' && method !== 'PATCH' && method !== 'DELETE') {
@@ -49,6 +56,15 @@ export async function handleBoard(request) {
         id: randomUUID(), userId: currentUser.id, userName: currentUser.name,
         text, paid: false, createdAt: new Date().toISOString(),
       };
+      if (body.menuItemId !== undefined) {
+        const selected = catalog.byId.get(body.menuItemId);
+        if (!selected || selected.name !== text) {
+          return json({ error: 'Wähle den Menüeintrag erneut aus oder gib eine eigene Bestellung ein.' }, 400);
+        }
+        // Keep the order's price and display details even if the menu changes later.
+        const { searchAliases: _, name, ...snapshot } = selected;
+        item.menuItem = snapshot;
+      }
       await getStore().add(item);
       return json({ request: present(item) }, 201);
     }
@@ -69,18 +85,23 @@ export async function handleBoard(request) {
       return json({ id });
     }
 
-    const { day, paid } = body;
-    if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || typeof paid !== 'boolean') {
+    const { day, kind, amountCents } = body;
+    if (Object.hasOwn(body, 'userId') && body.userId !== currentUser.id) {
+      return json({ error: 'Du kannst nur deine eigene Zahlung ändern.' }, 403);
+    }
+    if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !['open', 'paid', 'receive'].includes(kind)) {
       return json({ error: 'Wähle ein Datum und einen Zahlungsstatus aus.' }, 400);
+    }
+    if (kind !== 'open' && (!Number.isInteger(amountCents) || amountCents < 1 || amountCents > maxPaymentCents)) {
+      return json({ error: 'Gib einen Betrag zwischen 0,01 € und 9.999,99 € ein.' }, 400);
     }
     const store = getStore();
     const items = await store.list();
-    const requestIds = items.filter((item) => item.userId === currentUser.id && boardDay(new Date(item.createdAt)) === day)
-      .map((item) => item.id);
-    if (!requestIds.length) return json({ error: 'Du hast an diesem Tag keine Bestellungen.' }, 404);
-    // A later addition remains unpaid, even if it arrives while this payment is being saved.
-    await store.pay(requestIds, paid);
-    return json({ requestIds, paid });
+    const hasOrder = items.some((item) => item.userId === currentUser.id && boardDay(new Date(item.createdAt)) === day);
+    if (!hasOrder) return json({ error: 'Du hast an diesem Tag keine Bestellungen.' }, 404);
+    const payment = { day, userId: currentUser.id, kind, amountCents: kind === 'open' ? null : amountCents };
+    await store.pay(payment);
+    return json({ payment });
   } catch (error) {
     console.error('Board storage error:', error.message);
     return json({ error: 'Die Bestellübersicht ist gerade nicht erreichbar. Versuche es gleich noch einmal.' }, 503);
