@@ -85,7 +85,7 @@ export async function handleBoard(request) {
       return json({ id });
     }
 
-    const { day, kind, amountCents } = body;
+    const { day, kind, amountCents, paymentLinkRecipientId } = body;
     if (Object.hasOwn(body, 'userId') && body.userId !== currentUser.id) {
       return json({ error: 'Du kannst nur deine eigene Zahlung ändern.' }, 403);
     }
@@ -97,11 +97,18 @@ export async function handleBoard(request) {
     }
     const store = getStore();
     const items = await store.list();
-    const hasOrder = items.some((item) => item.userId === currentUser.id && boardDay(new Date(item.createdAt)) === day);
-    if (!hasOrder) return json({ error: 'Du hast an diesem Tag keine Bestellungen.' }, 404);
+    const participants = new Set(items.filter((item) => boardDay(new Date(item.createdAt)) === day).map((item) => item.userId));
+    if (!participants.has(currentUser.id)) return json({ error: 'Du hast an diesem Tag keine Bestellungen.' }, 404);
+    let confirmedRecipientId;
+    if (kind === 'paid' && typeof paymentLinkRecipientId === 'string') {
+      const recipients = (await store.listPayments()).filter((entry) => entry.day === day && entry.kind === 'receive'
+        && entry.userId !== currentUser.id && participants.has(entry.userId));
+      confirmedRecipientId = recipients.length === 1 && recipients[0].userId === paymentLinkRecipientId
+        ? paymentLinkRecipientId : null;
+    }
     const payment = { day, userId: currentUser.id, kind, amountCents: kind === 'open' ? null : amountCents };
     await store.pay(payment);
-    return json({ payment });
+    return json({ payment, confirmedRecipientId });
   } catch (error) {
     console.error('Board storage error:', error.message);
     return json({ error: 'Die Bestellübersicht ist gerade nicht erreichbar. Versuche es gleich noch einmal.' }, 503);

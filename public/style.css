@@ -125,7 +125,7 @@ button:disabled { cursor: default; }
   padding-block: 7px;
 }
 .navigation { display: flex; flex: none; gap: 4px; }
-.navigation a, .theme-toggle, .logout-button {
+.navigation a, .theme-toggle, .logout-button, .settings-link, .settings-back {
   display: grid;
   place-items: center;
   width: 44px;
@@ -157,15 +157,30 @@ h1 { font: 700 clamp(2.45rem, 5vw, 4.1rem)/1.03 var(--heading); letter-spacing: 
   font: 700 clamp(1rem, 4vw, 1.32rem)/1.2 var(--heading);
   letter-spacing: -.025em;
 }
-.theme-toggle, .logout-button {
+.theme-toggle, .logout-button, .settings-link, .settings-back {
   flex: none;
   padding: 0;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--accent-text);
 }
-.theme-toggle:hover, .logout-button:hover { border-color: var(--accent); }
+.theme-toggle:hover, .logout-button:hover, .settings-link:hover, .settings-back:hover { border-color: var(--accent); }
 .logout-button:disabled { opacity: .65; }
+.settings-bar { display: flex; align-items: center; gap: 10px; }
+.settings-bar h1 { font: 700 1.4rem/1.2 var(--heading); letter-spacing: -.025em; }
+.settings-view { max-width: 520px; }
+.settings-card {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  padding: clamp(14px, 4vw, 22px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.settings-card h2 { font: 700 1.4rem/1.2 var(--heading); margin-bottom: 4px; }
+.settings-card p { color: var(--muted); font-size: .88rem; line-height: 1.4; }
+.settings-card .settings-status { font-size: .79rem; }
 .avatar {
   display: grid;
   place-items: center;
@@ -450,6 +465,7 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
 .retry-button { display: inline-block; margin-left: 9px; padding: 4px 7px; border: 0; background: none; color: var(--accent-text); font-size: inherit; font-weight: 700; text-decoration: underline; }
 .notice { margin-top: 13px; color: var(--accent-text); font-size: .9rem; }
 .notice:empty, .notice.sr-only { margin: 0; }
+.payment-link-fallback { font-weight: 650; text-decoration: underline; }
 
 .payment-dialog {
   width: min(440px, calc(100% - 24px));
@@ -514,6 +530,27 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
 .amount-text-entry span { position: absolute; inset: 50% 12px auto auto; translate: 0 -50%; color: var(--muted); pointer-events: none; }
 .payment-error { color: var(--accent-text); font-size: .83rem; }
 .payment-error:empty { display: none; }
+.payment-transfer-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-size: .83rem;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.payment-transfer-option input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--action-bg); }
+.settings-password { display: grid; gap: 5px; font-size: .83rem; font-weight: 650; }
+.settings-password input {
+  width: 100%;
+  min-height: 49px;
+  padding: 8px 12px;
+  border: 1px solid var(--input-border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 1rem;
+}
 .payment-editor-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 8px; }
 .payment-cancel {
   min-height: 44px;

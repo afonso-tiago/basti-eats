@@ -7,6 +7,13 @@ import { boardDay } from './board.js';
 
 const redisKey = 'basti-eats:requests:v1';
 const paymentsKey = 'basti-eats:payments:v1';
+const paymentLinksKey = 'basti-eats:payment-links:v1';
+const syncAttempts = new Map();
+const countSyncAttempt = `
+  local count = redis.call('INCR', KEYS[1])
+  if count == 1 then redis.call('EXPIRE', KEYS[1], ARGV[1]) end
+  return count
+`;
 
 function redisStore(url, token) {
   async function command(...args) {
@@ -27,6 +34,14 @@ function redisStore(url, token) {
     },
     async listPayments() {
       return (await command('HVALS', paymentsKey)).map((item) => JSON.parse(item));
+    },
+    async listPaymentLinks() {
+      const entries = await command('HGETALL', paymentLinksKey);
+      return Object.fromEntries(Array.from({ length: entries.length / 2 },
+        (_, index) => entries.slice(index * 2, index * 2 + 2)));
+    },
+    async countPaymentLinkSync(key, windowSeconds) {
+      return command('EVAL', countSyncAttempt, 1, `${paymentLinksKey}:sync:${key}`, windowSeconds);
     },
     async get(id) {
       const item = await command('HGET', redisKey, id);
@@ -66,7 +81,7 @@ function demoRequests() {
   }));
 }
 
-function localStore(file) {
+function localStore(file, linksFile) {
   function write(data) {
     mkdirSync(dirname(file), { recursive: true });
     const temporaryFile = `${file}.${process.pid}.tmp`;
@@ -92,6 +107,23 @@ function localStore(file) {
     },
     listPayments() {
       return read().payments;
+    },
+    listPaymentLinks() {
+      try {
+        return JSON.parse(readFileSync(linksFile, 'utf8'));
+      } catch (error) {
+        if (error.code === 'ENOENT') return {};
+        throw error;
+      }
+    },
+    countPaymentLinkSync(key, windowSeconds) {
+      const now = Date.now();
+      for (const [id, attempt] of syncAttempts) {
+        if (attempt.expires <= now) syncAttempts.delete(id);
+      }
+      const attempt = syncAttempts.get(key) ?? { count: 0, expires: now + windowSeconds * 1000 };
+      syncAttempts.set(key, attempt);
+      return ++attempt.count;
     },
     get(id) {
       return read().requests.find((item) => item.id === id);
@@ -120,7 +152,7 @@ export function getStore() {
   const {
     KV_REST_API_URL, KV_REST_API_TOKEN,
     UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
-    VERCEL, NODE_ENV, BOARD_DATA_FILE,
+    VERCEL, NODE_ENV, BOARD_DATA_FILE, PAYMENT_LINKS_DATA_FILE,
   } = process.env;
 
   if (KV_REST_API_URL && KV_REST_API_TOKEN) return redisStore(KV_REST_API_URL, KV_REST_API_TOKEN);
@@ -130,5 +162,6 @@ export function getStore() {
   if (KV_REST_API_URL || KV_REST_API_TOKEN || UPSTASH_REDIS_REST_URL || UPSTASH_REDIS_REST_TOKEN || VERCEL || NODE_ENV === 'production') {
     throw new Error('Configure KV_REST_API_URL and KV_REST_API_TOKEN, or UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.');
   }
-  return localStore(resolve(BOARD_DATA_FILE || '.data/requests.json'));
+  return localStore(resolve(BOARD_DATA_FILE || '.data/requests.json'),
+    resolve(PAYMENT_LINKS_DATA_FILE || '.data/payment-links.json'));
 }

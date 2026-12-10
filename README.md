@@ -10,7 +10,9 @@ The request field remembers your last draft in local storage. Search the restaur
 
 The menu and restaurant directory live in `public/menu.json` and `public/restaurants.json`. Menu orders keep the price listed when they were added.
 
-The theme button next to Log out cycles through Light, Dark, and Auto. Auto follows your device setting. Your choice is remembered in this browser.
+The theme button cycles through Light, Dark, and Auto. Auto follows your device setting. Your choice is remembered in this browser.
+
+Open **Einstellungen** from the gear between Log out and the theme control. **Zahlungslinks synchronisieren** downloads the current directory after you enter the shared password. The app keeps the directory in this browser and clears it when you log out. When there is one other participant requesting money and their payment link is available, **Bezahlt** offers to open that link with the recorded euro amount. This option starts checked and remembers your choice. The app opens the payment provider after saving, but the transfer itself still needs your confirmation there.
 
 Basti Eats can be installed from a supported browser over HTTPS or localhost. After the first visit, the app interface is available offline. Viewing shared requests and submitting changes require a connection.
 
@@ -30,8 +32,20 @@ Run `npm test` to check payment storage, validation, and totals.
 
 ## Deploy to Vercel
 
-1. Import the repository in Vercel using the **Other** framework preset. The project serves `public/` directly and uses the Node.js Function at `/api/board`.
+1. Import the repository in Vercel using the **Other** framework preset. The project serves `public/` directly and uses Node.js Functions at `/api/board` and `/api/payment-links`.
 2. Connect [Upstash Redis](https://vercel.com/marketplace/upstash) to the project. The app uses the integration's `KV_REST_API_URL` and `KV_REST_API_TOKEN` variables. For a direct Upstash connection, set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` instead. Apply the credentials to the Vercel environments you plan to use.
 3. Deploy. The Redis board starts empty. To test against Redis locally, put the same variables in `.env` and run `npm run dev`.
 
 Anyone with the board URL can enter any name. Payment controls match names without regard to capitalization or extra spaces. Use a distinct name if someone on the team shares yours.
+
+### Configure the private payment directory
+
+Set `PAYMENT_LINKS_PASSWORD` as a server-only Vercel environment variable and redeploy. Use a strong shared password. With the existing Upstash integration, put the directory in the Redis hash `basti-eats:payment-links:v1`. For example, run this in the Upstash console with the actual board name and link:
+
+```redis
+HSET basti-eats:payment-links:v1 "Example Name" "https://www.paypal.me/ExampleHandle"
+```
+
+Fields are matched like board usernames, so avoid duplicate spellings that normalize to the same name. Update or remove a hash field in Upstash to change what the next sync downloads. Store base PayPal.Me links without an amount. For other HTTPS payment providers, use a URL template with `{amount}` in its path or query, where the provider expects a decimal EUR amount. The sync endpoint never adds the directory to the public board response.
+
+For local development without Upstash, put `PAYMENT_LINKS_PASSWORD` in the ignored `.env` and a JSON object such as `{"Example Name":"https://www.paypal.me/ExampleHandle"}` in `.data/payment-links.json`. Restart the dev server if you changed its environment.

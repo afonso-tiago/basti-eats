@@ -28,6 +28,8 @@
     <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
     <symbol id="wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h13a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7"/><path d="M21 13h-5a1 1 0 0 0 0 2h5"/></symbol>
     <symbol id="pencil" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z"/></symbol>
+    <symbol id="back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M5 12h14"/></symbol>
+    <symbol id="settings-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.5 2.3 1.7 1 2.2-.7 2 3.4-1.6 1.7v2.6l1.6 1.7-2 3.4-2.2-.7-1.7 1L14 21h-4l-.5-2.3-1.7-1-2.2.7-2-3.4 1.6-1.7v-2.6L3.6 9l2-3.4 2.2.7 1.7-1z"/></symbol>
   </svg>
   <header class="topbar" id="topbar" hidden>
     <div class="topbar-content">
@@ -35,10 +37,15 @@
         <a href="#today" id="today-link" aria-label="Heute" title="Heute" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></a>
         <a href="#history" id="history-link" aria-label="Verlauf" title="Verlauf"><svg class="icon" aria-hidden="true"><use href="#history"/></svg></a>
       </nav>
-      <div class="profile">
+      <div class="profile" id="profile">
         <h1 class="profile-name" id="profile-name" tabindex="-1" dir="auto"></h1>
         <button class="logout-button" id="logout-button" type="button" aria-label="Abmelden" title="Abmelden"><svg class="icon" aria-hidden="true"><use href="#log-out"/></svg></button>
+        <a class="settings-link" id="settings-link" href="#settings" aria-label="Einstellungen" title="Einstellungen"><svg class="icon" aria-hidden="true"><use href="#settings-icon"/></svg></a>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Darstellung ist auf „Automatisch“ eingestellt. Zu „Hell“ wechseln." title="Darstellung ist auf „Automatisch“ eingestellt. Zu „Hell“ wechseln."><svg class="icon" aria-hidden="true"><use href="#theme-auto"/></svg></button>
+      </div>
+      <div class="settings-bar" id="settings-bar" hidden>
+        <button class="settings-back" id="settings-back" type="button" aria-label="Zurück" title="Zurück"><svg class="icon" aria-hidden="true"><use href="#back"/></svg></button>
+        <h1 id="settings-heading" tabindex="-1">Einstellungen</h1>
       </div>
     </div>
   </header>
@@ -96,6 +103,16 @@
       </section>
       <img class="delivery-mascot" src="/images/basti-eats-2.webp" width="420" height="328" alt="" loading="lazy" decoding="async">
     </div>
+    <section class="settings-view" id="settings-view" aria-labelledby="settings-heading" hidden>
+      <div class="settings-card">
+        <div>
+          <h2>Zahlungslinks</h2>
+          <p>Synchronisiere die aktuellen Zahlungslinks mit diesem Gerät.</p>
+        </div>
+        <button class="add-button" id="sync-payment-links" type="button">Zahlungslinks synchronisieren</button>
+        <p class="settings-status" id="payment-links-status" role="status">Noch nicht synchronisiert.</p>
+      </div>
+    </section>
     <noscript><p>Aktiviere JavaScript, um die Bestellübersicht zu nutzen.</p></noscript>
   </main>
   <dialog class="payment-dialog" id="payment-dialog" aria-labelledby="payment-title" aria-describedby="payment-explanation">
@@ -117,9 +134,27 @@
         </div>
       </div>
       <p id="payment-error" class="payment-error" role="alert"></p>
+      <label id="payment-transfer-option" class="payment-transfer-option" hidden>
+        <input type="checkbox" id="open-payment-link" checked>
+        <span id="payment-transfer-label">Zahlungslink öffnen</span>
+      </label>
       <footer class="payment-editor-actions">
         <button class="payment-cancel" type="button" id="payment-cancel">Abbrechen</button>
         <button class="add-button" type="submit" id="payment-save">Speichern</button>
+      </footer>
+    </form>
+  </dialog>
+  <dialog class="payment-dialog" id="payment-sync-dialog" aria-labelledby="payment-sync-title">
+    <form class="payment-editor" novalidate>
+      <h2 id="payment-sync-title">Zahlungslinks synchronisieren</h2>
+      <div class="settings-password">
+        <label for="sync-password">Passwort</label>
+        <input type="password" id="sync-password" maxlength="512" autocomplete="off" aria-describedby="sync-error" required autofocus>
+      </div>
+      <p class="payment-error" id="sync-error" role="alert"></p>
+      <footer class="payment-editor-actions">
+        <button class="payment-cancel" id="sync-cancel" type="button">Abbrechen</button>
+        <button class="add-button" type="submit">Synchronisieren</button>
       </footer>
     </form>
   </dialog>

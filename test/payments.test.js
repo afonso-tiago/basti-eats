@@ -114,6 +114,15 @@ test('board saves, edits and resets only the current participant’s payment', a
   const multiple = (await board('GET')).data.payments;
   assert.equal(multiple.filter((item) => item.day === day && item.kind === 'receive').length, 2);
 
+  assert.equal((await patch({ name: 'Kim', paymentLinkRecipientId: 'alex' })).data.confirmedRecipientId, 'alex');
+  assert.equal((await patch({ name: 'Kim', paymentLinkRecipientId: 'other' })).data.confirmedRecipientId, null);
+  assert.equal((await patch({ name: 'Kim', day: history, paymentLinkRecipientId: 'alex' })).status, 404);
+  await board('POST', { name: 'Sam', text: 'Salat' });
+  await patch({ name: 'Sam', kind: 'receive' });
+  const withoutUniqueRecipient = await patch({ name: 'Kim', paymentLinkRecipientId: 'alex', amountCents: 1100 });
+  assert.equal(withoutUniqueRecipient.status, 200);
+  assert.equal(withoutUniqueRecipient.data.confirmedRecipientId, null);
+
   const reset = await patch({ kind: 'open' });
   assert.deepEqual(reset.data.payment, { day, userId: 'alex', kind: 'open', amountCents: null });
   const final = (await board('GET')).data;

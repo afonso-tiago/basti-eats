@@ -3,7 +3,7 @@ import { maxPaymentCents, parseEuros, paymentDrafts } from './payments.js';
 const invalidAmount = 'Gib einen Betrag zwischen 0,01 € und 9.999,99 € ein.';
 const subtotalNote = ' Der Vorschlag enthält nur Bestellungen mit bekanntem Preis.';
 
-export function setupPaymentDialog(dialog) {
+export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }) {
   const find = (selector) => dialog.querySelector(selector);
   const form = find('form');
   const title = find('#payment-title');
@@ -17,6 +17,9 @@ export function setupPaymentDialog(dialog) {
   const cancel = find('#payment-cancel');
   const save = find('#payment-save');
   const error = find('#payment-error');
+  const transferOption = find('#payment-transfer-option');
+  const transferLabel = find('#payment-transfer-label');
+  const openLink = find('#open-payment-link');
 
   let session;
   let busy = false;
@@ -36,6 +39,17 @@ export function setupPaymentDialog(dialog) {
     title.textContent = kind === 'receive' ? 'Geld anfordern' : 'Zahlung eintragen';
     paidExplanation.setAttribute('aria-hidden', String(kind !== 'paid'));
     receiveExplanation.setAttribute('aria-hidden', String(kind !== 'receive'));
+    refreshTransfer();
+  }
+
+  function refreshTransfer() {
+    if (!session) return;
+    session.transfer = session.kind === 'paid' ? session.getTransfer() : null;
+    transferOption.hidden = !session.transfer;
+    if (session.transfer) {
+      transferLabel.textContent = `Zahlungslink für ${session.transfer.userName} öffnen`;
+      openLink.checked = shouldOpenLink();
+    }
   }
 
   function setBusy(value) {
@@ -43,6 +57,7 @@ export function setupPaymentDialog(dialog) {
     modes.disabled = value;
     input.readOnly = value;
     cancel.disabled = save.disabled = value;
+    openLink.disabled = value;
     save.textContent = value ? 'Speichert …' : 'Speichern';
   }
 
@@ -58,7 +73,7 @@ export function setupPaymentDialog(dialog) {
     setBusy(true);
     clearError();
     try {
-      await submitted.onSave(kind, amountCents);
+      await submitted.onSave(kind, amountCents, openLink.checked ? submitted.transfer : null);
       if (session === submitted) dialog.close();
     } catch (failure) {
       if (session === submitted) error.textContent = failure.name === 'TimeoutError'
@@ -73,6 +88,7 @@ export function setupPaymentDialog(dialog) {
   }
 
   modes.addEventListener('change', (event) => selectKind(event.target.value));
+  openLink.addEventListener('change', () => setShouldOpenLink(openLink.checked));
   input.addEventListener('input', clearError);
   form.addEventListener('submit', (event) => {
     event.preventDefault();
@@ -97,11 +113,11 @@ export function setupPaymentDialog(dialog) {
   });
 
   return {
-    open({ payment, ownRequests, dayRequests, recipients, onSave, onClose }) {
+    open({ payment, ownRequests, dayRequests, recipients, getTransfer, onSave, onClose }) {
       const kind = payment.kind === 'receive' ? 'receive' : 'paid';
       const alreadyRequestedCents = recipients.reduce((total, { amountCents }) => total + (amountCents ?? 0), 0);
       const { paid, receive } = paymentDrafts(payment, ownRequests, dayRequests, alreadyRequestedCents);
-      session = { drafts: { paid: paid.amount, receive: receive.amount }, onSave, onClose };
+      session = { drafts: { paid: paid.amount, receive: receive.amount }, getTransfer, onSave, onClose };
       recipientHint.textContent = recipients.length ? ` Vorgestreckt von ${recipients.map(({ userName }) => userName).join(', ')}.` : '';
       paidSubtotalHint.textContent = paid.hasUnpricedItems ? subtotalNote : '';
       receiveSubtotalHint.textContent = receive.hasUnpricedItems ? subtotalNote : '';
@@ -110,6 +126,7 @@ export function setupPaymentDialog(dialog) {
       dialog.showModal();
       input.select();
     },
+    refreshTransfer,
     isOpen: () => dialog.open,
     close() {
       if (dialog.open) dialog.close();

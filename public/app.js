@@ -2,6 +2,8 @@ import { createCatalog } from './catalog.js';
 import { maxNameLength, userFromName } from './identity.js';
 import { celebrateRequest } from './ingredient-confetti.js';
 import { setupPaymentDialog } from './payment-dialog.js';
+import { paymentLinkRecipient, paymentUrlForAmount } from './payment-links.js';
+import { setupPaymentSettings } from './payment-settings.js';
 import { formatEuros, menuPrice, orderPayment, paymentKey, paymentTotals } from './payments.js';
 import { createRequestSearch } from './request-search.js';
 import { setupRequestSuggestions } from './request-suggestions.js';
@@ -11,6 +13,9 @@ const byId = (id) => document.getElementById(id);
 const nameForm = byId('name-form');
 const nameInput = byId('user-name');
 const logoutButton = byId('logout-button');
+const settingsLink = byId('settings-link');
+const settingsBack = byId('settings-back');
+const settingsView = byId('settings-view');
 const form = byId('request-form');
 const input = byId('request-text');
 const addButton = byId('add-button');
@@ -19,7 +24,8 @@ const groups = byId('request-groups');
 const viewTabs = byId('request-tabs');
 const tabButtons = [...viewTabs.querySelectorAll('[role="tab"]')];
 const panels = [...groups.children];
-const paymentEditor = setupPaymentDialog(byId('payment-dialog'));
+const paymentSettings = setupPaymentSettings(settingsView, byId('payment-sync-dialog'));
+const paymentEditor = setupPaymentDialog(byId('payment-dialog'), paymentSettings);
 const alphabetical = new Intl.Collator('de-DE', { sensitivity: 'base', numeric: true });
 const fullDate = new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeZone: 'UTC' });
 const todayDate = new Intl.DateTimeFormat('de-DE', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -107,6 +113,7 @@ function saveRequestDraft() {
 
 function setCurrentUser(user) {
   paymentEditor.close();
+  paymentSettings.setUser(user?.id);
   announce('');
   currentUser = user;
   requestView = 'requests';
@@ -137,6 +144,10 @@ function icon(name) {
 
 function historyView() {
   return location.hash === '#history';
+}
+
+function showSettings() {
+  return location.hash === '#settings';
 }
 
 function formatDay(day, formatter = fullDate) {
@@ -189,6 +200,16 @@ function renderControls() {
 
 const paymentLabels = { open: 'Offen', paid: 'Bezahlt', receive: 'Fordert an' };
 
+function paymentTransfer({ day, userId }) {
+  if (!board || currentUser?.id !== userId) return null;
+  const participants = new Map(board.requests.filter((item) => item.day === day)
+    .map((item) => [item.userId, item.userName]));
+  const recipients = (board.payments ?? []).filter((entry) => entry.day === day && entry.kind === 'receive'
+    && entry.userId !== userId && participants.has(entry.userId))
+    .map((entry) => ({ userId: entry.userId, userName: participants.get(entry.userId) }));
+  return paymentLinkRecipient(recipients, paymentSettings.links());
+}
+
 function paymentBadge({ order, payment, requests }, recipients, dayRequests) {
   const own = order.userId === currentUser.id;
   const badge = document.createElement(own ? 'button' : 'span');
@@ -217,7 +238,8 @@ function paymentBadge({ order, payment, requests }, recipients, dayRequests) {
         ownRequests: requests,
         dayRequests,
         recipients: recipients.filter((recipient) => recipient.userId !== order.userId),
-        onSave: (kind, amountCents) => savePayment(order, kind, amountCents),
+        getTransfer: () => paymentTransfer(order),
+        onSave: (kind, amountCents, transfer) => savePayment(order, kind, amountCents, transfer),
         onClose: () => {
           const trigger = groups.querySelector(`button[data-payment="${CSS.escape(badge.dataset.payment)}"]`);
           (trigger ?? byId('payments-tab')).focus({ preventScroll: true });
@@ -433,16 +455,24 @@ function renderRequests(items, history) {
 
 function renderView() {
   const signedIn = Boolean(currentUser);
+  const settings = signedIn && showSettings();
   byId('welcome').hidden = signedIn;
   byId('topbar').hidden = !signedIn;
-  byId('navigation').hidden = !signedIn;
-  byId('board-view').hidden = !signedIn;
+  byId('navigation').hidden = !signedIn || settings;
+  byId('profile').hidden = !signedIn || settings;
+  byId('settings-bar').hidden = !settings;
+  settingsView.hidden = !settings;
+  byId('board-view').hidden = !signedIn || settings;
   const profileName = byId('profile-name');
   profileName.textContent = currentUser?.name ?? '';
   profileName.title = currentUser?.name ?? '';
   if (!signedIn) {
     suggestions.close();
     renderControls();
+    return;
+  }
+  if (settings) {
+    suggestions.close();
     return;
   }
 
@@ -481,6 +511,7 @@ function renderView() {
   count.textContent = countLabel(items.length);
   count.hidden = false;
   renderRequests(items, history);
+  paymentEditor.refreshTransfer();
   renderControls();
 }
 
@@ -548,7 +579,7 @@ nameForm.addEventListener('submit', (event) => {
   }
   if (historyView()) window.history.replaceState(window.history.state, '', '#today');
   setCurrentUser(user);
-  byId('profile-name').focus();
+  byId(showSettings() ? 'settings-heading' : 'profile-name').focus();
 });
 
 logoutButton.addEventListener('click', () => {
@@ -611,15 +642,54 @@ function removeRequest(item) {
   });
 }
 
-function savePayment({ day, userId }, kind, amountCents) {
+function savePayment({ day, userId }, kind, amountCents, transfer) {
   if (currentUser?.id !== userId) throw new Error('Du kannst nur deine eigene Zahlung ändern.');
+  const href = kind === 'paid' && transfer ? paymentUrlForAmount(transfer.url, amountCents) : null;
   return change('payment', async () => {
-    const { payment } = await api('PATCH', { day, userId, kind, amountCents, name: currentUser.name });
-    const key = paymentKey(payment);
-    board.payments = (board.payments ?? []).filter((entry) => paymentKey(entry) !== key);
-    board.payments.push(payment);
-    renderView();
-    announce('Deine Zahlung wurde gespeichert.');
+    let tab;
+    try {
+      if (href) {
+        // Reserve the tab during the click so the actual navigation can wait for the save.
+        try {
+          tab = window.open('about:blank', '_blank');
+          if (tab) tab.opener = null;
+        } catch {
+          // Provide a link after saving if the browser blocks the tab.
+        }
+      }
+      const { payment, confirmedRecipientId } = await api('PATCH', {
+        day, userId, kind, amountCents, name: currentUser.name, paymentLinkRecipientId: href ? transfer.userId : undefined,
+      });
+      const key = paymentKey(payment);
+      board.payments = (board.payments ?? []).filter((entry) => paymentKey(entry) !== key);
+      board.payments.push(payment);
+      renderView();
+      const saved = 'Deine Zahlung wurde gespeichert.';
+      if (!href || currentUser?.id !== userId) {
+        announce(saved);
+      } else if (confirmedRecipientId !== transfer.userId) {
+        announce(`${saved} Der Zahlungsempfänger hat sich geändert. Es wurde kein Zahlungslink geöffnet.`, true);
+      } else {
+        if (tab && !tab.closed) {
+          try {
+            tab.location.replace(href);
+            tab = null;
+            announce(saved);
+            return;
+          } catch {
+            // Fall back to the explicit link.
+          }
+        }
+        announce(`${saved} `, true);
+        const link = textElement('a', 'payment-link-fallback', `Zahlungslink für ${transfer.userName} öffnen`);
+        link.href = href;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        byId('notice').append(link);
+      }
+    } finally {
+      tab?.close();
+    }
   }, { inlineError: true });
 }
 
@@ -644,20 +714,40 @@ viewTabs.addEventListener('keydown', (event) => {
 });
 
 window.addEventListener('storage', (event) => {
-  if (event.storageArea !== localStorage || (event.key !== null && event.key !== userStorageKey)) return;
-  const user = readStoredUser();
-  if (user?.name !== currentUser?.name) setCurrentUser(user);
+  if (event.storageArea !== localStorage) return;
+  if (event.key === null || event.key === userStorageKey) {
+    const user = readStoredUser();
+    if (user?.name !== currentUser?.name) setCurrentUser(user);
+  }
+  paymentEditor.refreshTransfer();
 });
-window.addEventListener('hashchange', () => {
+function renderLocation() {
+  const wasSettings = !settingsView.hidden;
+  if (!showSettings()) paymentSettings.close();
+  else paymentEditor.close();
   announce('');
   renderView();
   window.scrollTo(0, 0);
+  if (currentUser && showSettings()) byId('settings-heading').focus({ preventScroll: true });
+  else if (currentUser && wasSettings) settingsLink.focus({ preventScroll: true });
+}
+window.addEventListener('hashchange', renderLocation);
+settingsLink.addEventListener('click', (event) => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  window.history.pushState({ paymentSettingsFrom: historyView() ? '#history' : '#today' }, '', '#settings');
+  renderLocation();
+});
+settingsBack.addEventListener('click', () => {
+  if (window.history.state?.paymentSettingsFrom) window.history.back();
+  else location.replace('#today');
 });
 window.addEventListener('focus', refresh);
 window.addEventListener('online', refresh);
 window.addEventListener('online', loadMenu);
 window.setInterval(refresh, 30_000);
 restoreRequestDraft();
+paymentSettings.setUser(currentUser?.id);
 renderView();
 refresh();
 loadMenu();
