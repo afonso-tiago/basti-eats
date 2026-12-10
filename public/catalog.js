@@ -19,5 +19,5 @@ export function createCatalog(menu, restaurants) {
     // A previous free-text order is not enough to disambiguate identical names.
     byName.set(key, byName.has(key) ? null : item);
   }
-  return { items, byId, byName };
+  return { items, byId, byName, restaurantsById };
 }

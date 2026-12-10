@@ -29,6 +29,7 @@
     <symbol id="wallet" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H6a3 3 0 0 0 0 6h13a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H6a3 3 0 0 1-3-3V7"/><path d="M21 13h-5a1 1 0 0 0 0 2h5"/></symbol>
     <symbol id="pencil" viewBox="0 0 24 24"><path d="m14 6 4 4M4 20l5-1 11-11a2.8 2.8 0 0 0-4-4L5 15z"/></symbol>
     <symbol id="back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M5 12h14"/></symbol>
+    <symbol id="info-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
     <symbol id="settings-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10 3h4l.5 2.3 1.7 1 2.2-.7 2 3.4-1.6 1.7v2.6l1.6 1.7-2 3.4-2.2-.7-1.7 1L14 21h-4l-.5-2.3-1.7-1-2.2.7-2-3.4 1.6-1.7v-2.6L3.6 9l2-3.4 2.2.7 1.7-1z"/></symbol>
   </svg>
   <header class="topbar" id="topbar" hidden>
@@ -74,8 +75,8 @@
         <form id="request-form" class="inline-form" aria-label="Neue Bestellung" novalidate>
           <div class="request-field">
             <label class="sr-only" for="request-text">Deine Bestellung</label>
-            <input id="request-text" name="text" type="text" maxlength="200" required autocomplete="off" placeholder="Menü oder eigene Bestellung" role="combobox" aria-autocomplete="list" aria-controls="request-suggestions" aria-expanded="false">
-            <ul id="request-suggestions" class="suggestions" role="listbox" aria-label="Menü und frühere Bestellungen" hidden></ul>
+            <input id="request-text" name="text" type="text" maxlength="200" required autocomplete="off" placeholder="Menü oder eigene Bestellung" role="combobox" aria-autocomplete="list" aria-haspopup="grid" aria-controls="request-suggestions" aria-expanded="false">
+            <ul id="request-suggestions" class="suggestions" role="grid" aria-label="Menü und frühere Bestellungen" hidden></ul>
           </div>
           <button class="add-button request-submit" id="add-button" type="submit" aria-label="Bestellung hinzufügen" title="Bestellung hinzufügen" disabled><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
         </form>
@@ -156,6 +157,15 @@
         <button class="payment-cancel" id="sync-cancel" type="button">Abbrechen</button>
         <button class="add-button" type="submit">Synchronisieren</button>
       </footer>
+    </form>
+  </dialog>
+  <dialog class="info-dialog" id="info-dialog" aria-labelledby="info-title">
+    <form class="info-dialog-content" method="dialog">
+      <h2 id="info-title"></h2>
+      <dl class="info-fields" id="info-fields"></dl>
+      <div class="info-dialog-actions">
+        <button class="payment-cancel" type="submit" autofocus>Schließen</button>
+      </div>
     </form>
   </dialog>
 </body>

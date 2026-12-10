@@ -307,30 +307,42 @@ h1 { font: 700 clamp(2.45rem, 5vw, 4.1rem)/1.03 var(--heading); letter-spacing: 
 }
 .suggestions li {
   min-height: 44px;
-  padding: 11px 10px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
   border-radius: 5px;
   overflow-wrap: anywhere;
   cursor: pointer;
   font-size: .91rem;
+  -webkit-tap-highlight-color: transparent;
 }
-.suggestions li:hover, .suggestions li[aria-selected='true'] { background: var(--tint); }
+.suggestions li[aria-selected='true']:not([data-info-active]) { outline: 2px solid var(--accent); outline-offset: -2px; }
+.suggestion-choice { min-width: 0; padding: 11px 10px; }
+.suggestion-info { padding-inline-end: 2px; }
+.info-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+}
+.info-button .icon { width: 17px; height: 17px; flex: none; }
+.suggestion-info .info-button:hover, [data-info-active] .info-button { color: var(--accent-text); }
+[data-info-active] .info-button { outline: 2px solid currentColor; outline-offset: -3px; }
 .suggestions, .catalog-order, .payment-order-detail { --catalog-price-width: 3.4rem; --catalog-gap: 8px; }
 .catalog-line {
   display: grid;
-  grid-template-columns: var(--catalog-price-width) minmax(0, 1fr) auto;
+  grid-template-columns: var(--catalog-price-width) minmax(0, 1fr);
   align-items: baseline;
   gap: var(--catalog-gap);
 }
 .catalog-price { color: var(--accent-text); font-size: .83rem; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .catalog-name { min-width: 0; overflow-wrap: anywhere; }
-.catalog-restaurant {
-  max-inline-size: 15ch;
-  color: var(--muted);
-  font-size: .72rem;
-  line-height: 1.25;
-  text-align: end;
-  overflow-wrap: anywhere;
-}
 .catalog-order > .request-byline { padding-inline-start: calc(var(--catalog-price-width) + var(--catalog-gap)); }
 .catalog-description { margin-block-end: 0; }
 .catalog-number { flex: none; color: var(--muted); font-size: .81rem; font-variant-numeric: tabular-nums; }
@@ -446,7 +458,6 @@ h1 { font: 700 clamp(2.45rem, 5vw, 4.1rem)/1.03 var(--heading); letter-spacing: 
 .payment-badge .icon { width: 14px; height: 14px; }
 .payment-status-copy { display: grid; gap: 1px; line-height: 1.15; text-align: end; }
 .payment-status-amount { font-size: .87rem; font-variant-numeric: tabular-nums; }
-.payment-order-detail:not(:has(> .catalog-price)) { grid-template-columns: minmax(0, 1fr) auto; }
 button.payment-badge {
   min-height: 44px;
   padding: 4px 9px;
@@ -461,13 +472,25 @@ button.payment-badge:not([aria-disabled='true']):hover { border-color: currentCo
 button.payment-badge.open:not([aria-disabled='true']):hover { background: var(--action-hover); border-color: transparent; }
 button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
 .day-group + .day-group { margin-top: 25px; }
+.restaurant-order-group + .restaurant-order-group { margin-top: 16px; }
+.restaurant-order-heading { margin: 0 0 4px; padding-inline: 3px; font-size: .91rem; font-weight: 700; }
+.restaurant-info-button {
+  justify-content: flex-start;
+  gap: 7px;
+  padding-inline: 3px;
+  color: var(--ink);
+  text-align: start;
+  font-weight: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+.restaurant-info-button .icon { color: var(--muted); }
 .empty-state { padding: 28px 18px; color: var(--muted); text-align: center; line-height: 1.5; font-size: .95rem; }
 .retry-button { display: inline-block; margin-left: 9px; padding: 4px 7px; border: 0; background: none; color: var(--accent-text); font-size: inherit; font-weight: 700; text-decoration: underline; }
 .notice { margin-top: 13px; color: var(--accent-text); font-size: .9rem; }
 .notice:empty, .notice.sr-only { margin: 0; }
 .payment-link-fallback { font-weight: 650; text-decoration: underline; }
 
-.payment-dialog {
+.payment-dialog, .info-dialog {
   width: min(440px, calc(100% - 24px));
   max-height: calc(100% - 24px);
   padding: 0;
@@ -477,9 +500,15 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
   color: var(--ink);
   box-shadow: 0 16px 70px #20130e53;
 }
-.payment-dialog::backdrop { background: #20171188; }
-.payment-editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: clamp(14px, 5vw, 22px); }
-.payment-editor h2 { font: 700 clamp(1.45rem, 5.5vw, 1.85rem)/1.1 var(--heading); letter-spacing: -.03em; }
+.payment-dialog::backdrop, .info-dialog::backdrop { background: #20171188; }
+.payment-editor, .info-dialog-content { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: clamp(14px, 5vw, 22px); }
+.payment-editor h2, .info-dialog h2 { font: 700 clamp(1.45rem, 5.5vw, 1.85rem)/1.1 var(--heading); letter-spacing: -.03em; }
+.info-fields { margin: 4px 0; overflow-wrap: anywhere; }
+.info-fields dt { margin-top: 12px; color: var(--muted); font-size: .77rem; font-weight: 650; }
+.info-fields dt:first-child { margin-top: 0; }
+.info-fields dd { margin: 3px 0 0; line-height: 1.4; }
+.info-phone { color: var(--accent-text); }
+.info-dialog-actions { display: flex; justify-content: flex-end; }
 .payment-description { display: grid; color: var(--muted); font-size: .83rem; line-height: 1.4; overflow-wrap: anywhere; }
 .payment-description > span { grid-area: 1 / 1; }
 .payment-description > span[aria-hidden='true'] { visibility: hidden; }
@@ -587,7 +616,6 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
   .welcome .add-button { min-height: 44px; }
   .suggestions { max-height: 180px; }
   .suggestions, .catalog-order, .payment-order-detail { --catalog-price-width: 3rem; --catalog-gap: 6px; }
-  .catalog-restaurant { max-inline-size: 11ch; }
   .group-toggle { gap: 8px; padding-inline: 10px; }
   .payment-group-label { gap: 8px; padding-inline-start: 10px; }
   .group-details { margin-inline: 10px; }

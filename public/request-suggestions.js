@@ -7,9 +7,10 @@ function cell(className, text) {
   return span;
 }
 
-export function setupRequestSuggestions(input, list, find, onSelect) {
+export function setupRequestSuggestions(input, list, find, onSelect, createInfoButton) {
   let options = [];
   let active = -1;
+  let onInfo = false;
   let isOpen = false;
 
   function close() {
@@ -18,6 +19,7 @@ export function setupRequestSuggestions(input, list, find, onSelect) {
     input.setAttribute('aria-expanded', 'false');
     input.removeAttribute('aria-activedescendant');
     active = -1;
+    onInfo = false;
   }
 
   function select(option) {
@@ -35,22 +37,40 @@ export function setupRequestSuggestions(input, list, find, onSelect) {
     for (const result of find(search)) {
       const { text, item } = result;
       const row = document.createElement('li');
-      row.id = `request-suggestion-${options.length}`;
-      row.setAttribute('role', 'option');
+      const id = `request-suggestion-${options.length}`;
+      row.setAttribute('role', 'row');
       row.setAttribute('aria-selected', 'false');
+      const choice = document.createElement('div');
+      choice.id = id;
+      choice.className = 'suggestion-choice';
+      choice.setAttribute('role', 'gridcell');
+      row.append(choice);
+      let info;
+      let action;
       if (item) {
-        row.className = 'catalog-line';
-        row.append(cell('catalog-price', formatEuros(item.priceCents)),
-          cell('catalog-name', text), cell('catalog-restaurant', item.restaurantName));
+        choice.classList.add('catalog-line');
+        choice.append(cell('catalog-price', formatEuros(item.priceCents)), cell('catalog-name', text));
+        info = document.createElement('div');
+        info.id = `${id}-info`;
+        info.className = 'suggestion-info';
+        info.setAttribute('role', 'gridcell');
+        action = createInfoButton(item);
+        action.id = `${id}-button`;
+        action.tabIndex = -1;
+        action.addEventListener('click', (event) => event.stopPropagation());
+        info.setAttribute('aria-labelledby', action.id);
+        info.append(action);
+        row.append(info);
       } else {
-        row.append(cell('catalog-name', text));
+        choice.append(cell('catalog-name', text));
       }
-      const option = { row, result };
+      const option = { row, choice, info, action, result };
       row.addEventListener('click', () => select(option));
       options.push(option);
       content.append(row);
     }
     active = -1;
+    onInfo = false;
     input.removeAttribute('aria-activedescendant');
     list.replaceChildren(content);
     list.scrollTop = 0;
@@ -62,12 +82,25 @@ export function setupRequestSuggestions(input, list, find, onSelect) {
     if (!isOpen) open(input.value);
   }
 
+  function activate(index, info = false) {
+    const previous = options[active]?.row;
+    previous?.setAttribute('aria-selected', 'false');
+    previous?.removeAttribute('data-info-active');
+    active = index;
+    onInfo = info;
+    const option = options[active];
+    option.row.setAttribute('aria-selected', 'true');
+    option.row.toggleAttribute('data-info-active', onInfo);
+    input.setAttribute('aria-activedescendant', (onInfo ? option.info : option.choice).id);
+    option.row.scrollIntoView({ block: 'nearest' });
+  }
+
   input.addEventListener('focus', showAll);
   input.addEventListener('click', showAll);
   input.addEventListener('input', () => open(input.value));
   list.addEventListener('mousedown', (event) => event.preventDefault());
   document.addEventListener('pointerdown', (event) => {
-    if (!input.form.contains(event.target)) close();
+    if (!input.form.contains(event.target) && !event.target.closest('dialog[open]')) close();
   });
 
   input.addEventListener('keydown', (event) => {
@@ -79,20 +112,23 @@ export function setupRequestSuggestions(input, list, find, onSelect) {
     }
     if (event.key === 'Enter' && !list.hidden && active >= 0) {
       event.preventDefault();
-      select(options[active]);
+      if (onInfo) options[active].action.click();
+      else select(options[active]);
+      return;
+    }
+    if (!list.hidden && active >= 0 && ((event.key === 'ArrowRight' && options[active].info)
+      || (event.key === 'ArrowLeft' && onInfo))) {
+      event.preventDefault();
+      activate(active, event.key === 'ArrowRight');
       return;
     }
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
     if (list.hidden) open(input.value);
     if (list.hidden) return;
     event.preventDefault();
-    options[active]?.row.setAttribute('aria-selected', 'false');
-    if (event.key === 'ArrowDown') active = (active + 1) % options.length;
-    else active = active <= 0 ? options.length - 1 : active - 1;
-    const { row } = options[active];
-    row.setAttribute('aria-selected', 'true');
-    input.setAttribute('aria-activedescendant', row.id);
-    row.scrollIntoView({ block: 'nearest' });
+    const next = event.key === 'ArrowDown' ? (active + 1) % options.length
+      : active <= 0 ? options.length - 1 : active - 1;
+    activate(next, onInfo && Boolean(options[next].info));
   });
 
   return { close, refresh: () => { if (isOpen) open(input.value); } };

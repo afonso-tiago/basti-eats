@@ -1,12 +1,12 @@
 # Basti Eats
 
-A small shared board for team food requests. Your own requests for today appear below the add field and in the shared list. Today and History both offer Requests and Payments tabs. Requests groups matching items alphabetically and shows their quantities. Payments sorts participants by name and shows each person's amount. Click a row to see its orders.
+A small shared board for team food requests. Your own requests for today appear below the add field and in the shared list. Today and History both offer Requests and Payments tabs. Requests groups matching items alphabetically and shows their quantities. Today also groups them by restaurant. Click the restaurant name for its phone number and address. Payments sorts participants by name and shows each person's amount. Click a row to see its orders.
 
 In **Zahlungen**, click the button in your row. Choose **Bezahlt** to record how much you paid, or **Geld anfordern** if you fronted the group order and want to show how much others should repay you. The editable suggestion uses your known menu prices for **Bezahlt**. For **Geld anfordern**, it uses the day’s known menu prices minus amounts other people have already requested for that day. A previously saved amount takes precedence in its own mode. Multiple people can front an order. The board shows their names and requested amounts without calculating how to split transfers.
 
 Each day's paid and requested totals appear side by side below the list. Older payments without an amount remain marked paid but don't contribute to the total. Adding an order doesn't change a recorded payment. Expand a participant's row to see listed prices per item, separate from the amount recorded as paid.
 
-The request field remembers your last draft in local storage. Search the restaurant menu by name, menu number, alias or ingredient, or reuse a previous order. Pick a menu result to attach its restaurant and listed price. You can also submit your own text without picking a result.
+The request field remembers your last draft in local storage. Search the restaurant menu by name, menu number, alias or ingredient, or reuse a previous order. Pick a menu result to attach its restaurant and listed price, or open its info button to see the description. You can also submit your own text without picking a result.
 
 The menu and restaurant directory live in `public/menu.json` and `public/restaurants.json`. Menu orders keep the price listed when they were added.
 

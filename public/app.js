@@ -26,6 +26,7 @@ const tabButtons = [...viewTabs.querySelectorAll('[role="tab"]')];
 const panels = [...groups.children];
 const paymentSettings = setupPaymentSettings(settingsView, byId('payment-sync-dialog'));
 const paymentEditor = setupPaymentDialog(byId('payment-dialog'), paymentSettings);
+const infoDialog = byId('info-dialog');
 const alphabetical = new Intl.Collator('de-DE', { sensitivity: 'base', numeric: true });
 const fullDate = new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeZone: 'UTC' });
 const todayDate = new Intl.DateTimeFormat('de-DE', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
@@ -48,12 +49,13 @@ let selectedMenuItemId;
 let menuLoading = false;
 let menuLoaded = false;
 const noRequests = [];
+let restaurantsById = new Map();
 let search = createRequestSearch(createCatalog([], []));
 const suggestions = setupRequestSuggestions(input, byId('request-suggestions'),
   (query) => search(query, board?.requests ?? noRequests), (item) => {
     selectedMenuItemId = item?.id;
     saveRequestDraft();
-  });
+  }, (item) => infoButton(`Details zu ${item.name}`, () => showMenuInfo(item)));
 
 async function loadMenu() {
   if (menuLoading || menuLoaded) return;
@@ -70,7 +72,9 @@ async function loadMenu() {
       saveRequestDraft();
     }
     search = createRequestSearch(catalog);
+    restaurantsById = catalog.restaurantsById;
     menuLoaded = true;
+    if (board && currentUser && !historyView() && !showSettings() && requestView === 'requests') renderView();
     suggestions.refresh();
   } catch {
     // The composer and previous requests still work without the catalog.
@@ -112,6 +116,7 @@ function saveRequestDraft() {
 }
 
 function setCurrentUser(user) {
+  if (infoDialog.open) infoDialog.close();
   paymentEditor.close();
   paymentSettings.setUser(user?.id);
   announce('');
@@ -140,6 +145,50 @@ function icon(name) {
   use.setAttribute('href', `#${name}`);
   svg.append(use);
   return svg;
+}
+
+function infoButton(label, onOpen, text) {
+  const button = textElement('button', text ? 'info-button restaurant-info-button' : 'info-button', text ?? '');
+  button.type = 'button';
+  button.setAttribute('aria-label', label);
+  button.setAttribute('aria-haspopup', 'dialog');
+  button.setAttribute('aria-controls', 'info-dialog');
+  button.append(icon('info-icon'));
+  button.addEventListener('click', onOpen);
+  return button;
+}
+
+function showInfo(title, fields) {
+  byId('info-title').textContent = title;
+  const list = byId('info-fields');
+  list.replaceChildren();
+  for (const [label, value] of fields) {
+    const detail = textElement('dd', '', '');
+    detail.append(value);
+    list.append(textElement('dt', '', label), detail);
+  }
+  if (!infoDialog.open) infoDialog.showModal();
+}
+
+function showMenuInfo(item) {
+  const cents = menuPrice({ menuItem: item });
+  showInfo(item.name, [
+    ['Preis', cents === null ? 'Nicht angegeben' : textElement('span', 'catalog-price', formatEuros(cents))],
+    ['Beschreibung', item.description || 'Keine Beschreibung hinterlegt.'],
+    ['Restaurant', item.restaurantName],
+  ]);
+}
+
+function showRestaurantInfo(restaurant) {
+  let phone = 'Nicht angegeben';
+  if (restaurant.phone) {
+    phone = textElement('a', 'info-phone', restaurant.phone);
+    phone.href = `tel:${restaurant.phone}`;
+  }
+  showInfo(restaurant.name, [
+    ['Telefon', phone],
+    ['Adresse', restaurant.address || 'Nicht angegeben'],
+  ]);
 }
 
 function historyView() {
@@ -258,7 +307,7 @@ function requesterAvatar(item) {
   return avatar;
 }
 
-function requestList(items, { removable = false, showMenuDetails = false } = {}) {
+function requestList(items, { removable = false, showMenuPrices = false } = {}) {
   const list = textElement('ul', 'request-list', '');
   list.setAttribute('role', 'list');
   for (const item of [...items].sort((a, b) => alphabetical.compare(a.text, b.text))) {
@@ -267,30 +316,28 @@ function requestList(items, { removable = false, showMenuDetails = false } = {})
     time.dateTime = item.createdAt;
     const label = textElement('div', 'request-entry', '');
     const name = textElement('strong', 'request-text', item.text);
+    const cents = menuPrice(item);
     if (removable && item.menuItem) {
-      const { priceCents, restaurantName, description } = item.menuItem;
-      const line = textElement('div', 'catalog-line', '');
-      line.append(textElement('span', 'catalog-price', formatEuros(priceCents)), name,
-        textElement('span', 'catalog-restaurant', restaurantName));
-      label.classList.add('catalog-order');
-      label.append(line);
+      const { description } = item.menuItem;
+      if (cents !== null) {
+        const line = textElement('div', 'catalog-line', '');
+        line.append(textElement('span', 'catalog-price', formatEuros(cents)), name);
+        label.classList.add('catalog-order');
+        label.append(line);
+      } else {
+        label.append(name);
+      }
       if (description) label.append(textElement('p', 'request-byline catalog-description', description));
     } else {
       label.append(name);
     }
     label.append(time);
     row.append(label);
-    if (showMenuDetails) {
+    if (showMenuPrices && cents !== null) {
       row.classList.add('catalog-line', 'payment-order-detail');
-      const cents = menuPrice(item);
-      if (cents !== null) {
-        const price = textElement('span', 'catalog-price', '');
-        price.append(textElement('span', 'sr-only', 'Menüpreis: '), formatEuros(cents));
-        row.prepend(price);
-      }
-      if (item.menuItem?.restaurantName) {
-        row.append(textElement('span', 'catalog-restaurant', item.menuItem.restaurantName));
-      }
+      const price = textElement('span', 'catalog-price', '');
+      price.append(textElement('span', 'sr-only', 'Menüpreis: '), formatEuros(cents));
+      row.prepend(price);
     }
     if (removable) {
       const remove = textElement('button', 'remove-request', '');
@@ -382,11 +429,39 @@ function orderGroups(items) {
     const label = [];
     if (menuItem?.menuNumber) label.push(textElement('span', 'catalog-number', menuItem.menuNumber));
     label.push(textElement('strong', 'request-text group-title', text));
-    if (menuItem?.restaurantName) label.push(textElement('span', 'catalog-restaurant', menuItem.restaurantName));
     label.push(textElement('span', 'group-quantity', `×${requests.length}`));
     list.append(requestGroup(`requests:${day}:${key}`, label, people));
   }
   return list;
+}
+
+function restaurantOrderGroups(items) {
+  const content = document.createDocumentFragment();
+  const restaurants = [...groupBy(items, (item) => item.menuItem?.restaurantId ?? null)]
+    .map(([id, requests]) => ({
+      id, requests,
+      restaurant: id === null ? null : restaurantsById.get(id) ?? {
+        name: requests[0].menuItem?.restaurantName || 'Unbekanntes Restaurant',
+      },
+    }));
+  restaurants.sort((a, b) => Number(a.id === null) - Number(b.id === null)
+    || alphabetical.compare(a.restaurant?.name ?? '', b.restaurant?.name ?? ''));
+  for (const { id, requests, restaurant } of restaurants) {
+    const section = textElement('section', 'restaurant-order-group', '');
+    const heading = textElement('h3', 'restaurant-order-heading', '');
+    if (restaurant) {
+      const button = infoButton(`Kontakt zu ${restaurant.name}`, () => showRestaurantInfo(restaurant), restaurant.name);
+      button.dataset.restaurantInfo = id;
+      heading.append(button);
+    } else {
+      heading.textContent = 'Ohne Restaurant';
+    }
+    heading.id = `restaurant-heading-${nextDisclosureId++}`;
+    section.setAttribute('aria-labelledby', heading.id);
+    section.append(heading, orderGroups(requests));
+    content.append(section);
+  }
+  return content;
 }
 
 function paymentSummary(entries) {
@@ -416,7 +491,7 @@ function paymentGroups(items, savedPayments) {
     const { order, requests } = entry;
     const title = textElement('strong', 'request-text group-title', order.userName);
     const label = [requesterAvatar(order), title];
-    const details = requestList(requests, { showMenuDetails: true });
+    const details = requestList(requests, { showMenuPrices: true });
     const row = requestGroup(`payments:${order.day}:${order.userId}`, label, details, paymentBadge(entry, recipients, items));
     list.append(row);
   }
@@ -428,9 +503,11 @@ function renderRequests(items, history) {
   const focused = document.activeElement;
   const focusedPayment = focused?.dataset.payment;
   const focusedGroup = focused?.dataset.group;
+  const focusedRestaurant = focused?.dataset.restaurantInfo;
   const activePanel = byId(`${requestView}-panel`);
   const savedPayments = new Map((board.payments ?? []).map((payment) => [paymentKey(payment), payment]));
-  const renderGroups = requestView === 'payments' ? (requests) => paymentGroups(requests, savedPayments) : orderGroups;
+  const renderGroups = requestView === 'payments' ? (requests) => paymentGroups(requests, savedPayments)
+    : history ? orderGroups : restaurantOrderGroups;
   for (const panel of panels) {
     panel.hidden = panel !== activePanel;
     panel.replaceChildren();
@@ -451,6 +528,7 @@ function renderRequests(items, history) {
 
   if (focusedPayment) activePanel.querySelector(`button[data-payment="${CSS.escape(focusedPayment)}"]`)?.focus();
   if (focusedGroup) activePanel.querySelector(`button[data-group="${CSS.escape(focusedGroup)}"]`)?.focus();
+  if (focusedRestaurant) activePanel.querySelector(`button[data-restaurant-info="${CSS.escape(focusedRestaurant)}"]`)?.focus();
 }
 
 function renderView() {
