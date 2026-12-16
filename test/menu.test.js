@@ -96,8 +96,20 @@ test('API snapshots prices for selected items and leaves custom orders unpriced'
   const custom = await post({ text: entry.name });
   assert.equal(custom.status, 201);
   assert.equal((await custom.json()).request.menuItem, undefined);
+  const dish = { text: entry.name, menuItemId: entry.id };
+  for (const modification of [42, 'x'.repeat(201)]) {
+    assert.equal((await post({ ...dish, modification })).status, 400);
+  }
+  assert.equal((await post({ text: 'Custom', modification: 'extra' })).status, 400);
+  const modified = await post({ ...dish, modification: '  ohne   Zwiebeln  ' });
+  assert.equal(modified.status, 201);
+  const standard = await post({ ...dish, modification: '   ' });
+  assert.equal((await standard.json()).request.modification, undefined);
   const response = await handleBoard(new Request('http://localhost/api/board'));
   const { requests } = await response.json();
   assert.deepEqual(requests[0].menuItem, request.menuItem);
   assert.equal(requests[1].menuItem, undefined);
+  assert.equal(requests[2].text, entry.name);
+  assert.equal(requests[2].modification, 'ohne Zwiebeln');
+  assert.deepEqual(requests[2].menuItem, request.menuItem);
 });

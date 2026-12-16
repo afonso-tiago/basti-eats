@@ -24,9 +24,9 @@ export function setupRequestSuggestions(input, list, find, onSelect, createInfoB
 
   function select(option) {
     input.value = option.result.text;
-    onSelect(option.result.item);
-    input.focus({ preventScroll: true });
+    if (!option.result.item) input.focus({ preventScroll: true });
     close();
+    onSelect(option.result.item);
   }
 
   function open(search = '') {

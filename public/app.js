@@ -15,6 +15,9 @@ const nameInput = byId('user-name');
 const logoutButton = byId('logout-button');
 const form = byId('request-form');
 const input = byId('request-text');
+const selectedDish = byId('selected-dish');
+const removeDish = byId('remove-dish');
+const modification = byId('modification');
 const addButton = byId('add-button');
 const ownList = byId('own-request-list');
 const groups = byId('request-groups');
@@ -31,6 +34,7 @@ const svgNamespace = 'http://www.w3.org/2000/svg';
 const avatarColors = ['peach', 'lilac', 'sage', 'yellow'];
 const userStorageKey = 'basti-eats:user-name';
 const requestDraftKey = 'basti-eats:request-draft:';
+const modificationDraftKey = 'basti-eats:modification-draft:';
 const menuDraftKey = 'basti-eats:menu-draft:';
 
 let currentUser = readStoredUser();
@@ -43,6 +47,7 @@ const pending = new Set();
 let refreshing = false;
 let revision = 0;
 let selectedMenuItemId;
+let menuById;
 let menuLoading = false;
 let menuLoaded = false;
 const noRequests = [];
@@ -50,7 +55,8 @@ let restaurantsById = new Map();
 let search = createRequestSearch(createCatalog([], []));
 const suggestions = setupRequestSuggestions(input, byId('request-suggestions'),
   (query) => search(query, board?.requests ?? noRequests), (item) => {
-    selectedMenuItemId = item?.id;
+    setSelectedDish(item?.id);
+    if (item) modification.focus();
     saveRequestDraft();
   }, (item) => infoButton(`Details zu ${item.name}`, () => showMenuInfo(item)));
 
@@ -76,10 +82,8 @@ async function loadMenu() {
       return response.json();
     }));
     const catalog = createCatalog(menu, restaurants);
-    if (selectedMenuItemId && catalog.byId.get(selectedMenuItemId)?.name !== input.value) {
-      selectedMenuItemId = undefined;
-      saveRequestDraft();
-    }
+    menuById = catalog.byId;
+    reconcileDraft();
     search = createRequestSearch(catalog);
     restaurantsById = catalog.restaurantsById;
     menuLoaded = true;
@@ -101,13 +105,40 @@ function readStoredUser() {
   }
 }
 
+function setSelectedDish(id, extras = '') {
+  selectedMenuItemId = id;
+  input.hidden = Boolean(id);
+  input.required = !id;
+  selectedDish.hidden = !id;
+  byId('dish-name').textContent = id ? input.value : '';
+  removeDish.setAttribute('aria-label', `„${input.value}“ entfernen`);
+  modification.value = extras;
+}
+
+function reconcileDraft() {
+  if (!menuById || !selectedMenuItemId) return;
+  const item = menuById.get(selectedMenuItemId);
+  if (item?.name === input.value) return;
+  if (item) {
+    input.value = item.name;
+    setSelectedDish(item.id, modification.value);
+  } else {
+    // Preserve the draft as free text if the dish has left the menu.
+    input.value = [input.value, modification.value].filter(Boolean).join(', ');
+    setSelectedDish();
+  }
+  saveRequestDraft();
+}
+
 function restoreRequestDraft() {
   input.value = '';
-  selectedMenuItemId = undefined;
+  setSelectedDish();
   if (!currentUser) return;
   try {
     input.value = localStorage.getItem(requestDraftKey + currentUser.id) ?? '';
-    selectedMenuItemId = localStorage.getItem(menuDraftKey + currentUser.id) ?? undefined;
+    const id = localStorage.getItem(menuDraftKey + currentUser.id);
+    if (id) setSelectedDish(id, localStorage.getItem(modificationDraftKey + currentUser.id) ?? '');
+    reconcileDraft();
   } catch {
     // A browser storage error still allows entering a request.
   }
@@ -119,6 +150,8 @@ function saveRequestDraft() {
     localStorage.setItem(requestDraftKey + currentUser.id, input.value);
     if (selectedMenuItemId) localStorage.setItem(menuDraftKey + currentUser.id, selectedMenuItemId);
     else localStorage.removeItem(menuDraftKey + currentUser.id);
+    if (modification.value) localStorage.setItem(modificationDraftKey + currentUser.id, modification.value);
+    else localStorage.removeItem(modificationDraftKey + currentUser.id);
   } catch {
     // A browser storage error still allows submitting the request.
   }
@@ -323,19 +356,17 @@ function requestList(items, { removable = false, showMenuPrices = false } = {}) 
     const label = textElement('div', 'request-entry', '');
     const name = textElement('strong', 'request-text', item.text);
     const cents = menuPrice(item);
-    if (removable && item.menuItem) {
-      const { description } = item.menuItem;
-      if (cents !== null) {
-        const line = textElement('div', 'catalog-line', '');
-        line.append(textElement('span', 'catalog-price', formatEuros(cents)), name);
-        label.classList.add('catalog-order');
-        label.append(line);
-      } else {
-        label.append(name);
-      }
-      if (description) label.append(textElement('p', 'request-byline catalog-description', description));
+    if (removable && cents !== null) {
+      const line = textElement('div', 'catalog-line', '');
+      line.append(textElement('span', 'catalog-price', formatEuros(cents)), name);
+      label.classList.add('catalog-order');
+      label.append(line);
     } else {
       label.append(name);
+    }
+    if (item.modification) label.append(textElement('span', 'request-modification', item.modification));
+    if (removable && item.menuItem?.description) {
+      label.append(textElement('p', 'request-byline catalog-description', item.menuItem.description));
     }
     label.append(time);
     row.append(label);
@@ -349,7 +380,7 @@ function requestList(items, { removable = false, showMenuPrices = false } = {}) 
       const remove = textElement('button', 'remove-request', '');
       remove.type = 'button';
       remove.dataset.removeRequest = item.id;
-      remove.setAttribute('aria-label', `Bestellung „${item.text}“ entfernen`);
+      remove.setAttribute('aria-label', `Bestellung „${[item.text, item.modification].filter(Boolean).join(', ')}“ entfernen`);
       remove.title = 'Bestellung entfernen';
       remove.append(icon('trash'));
       remove.addEventListener('click', () => removeRequest(item));
@@ -422,19 +453,31 @@ function orderGroups(items) {
   list.setAttribute('role', 'list');
   const orders = groupBy(items, (item) => item.menuItem ? `menu:${item.menuItem.id}` : `text:${requestTextKey(item.text)}`);
   for (const [key, requests] of [...orders].sort(([, a], [, b]) => alphabetical.compare(a[0].text, b[0].text))) {
+    const variants = groupBy(requests, (item) => requestTextKey(item.modification ?? ''));
+    const customized = requests.some((item) => item.modification);
     const people = textElement('ul', 'group-people', '');
     people.setAttribute('role', 'list');
-    for (const personRequests of [...groupBy(requests, (item) => item.userId).values()]
-      .sort((a, b) => alphabetical.compare(a[0].userName, b[0].userName))) {
-      const person = textElement('li', '', '');
-      person.append(textElement('span', '', personRequests[0].userName));
-      if (personRequests.length > 1) person.append(textElement('span', 'group-quantity', `×${personRequests.length}`));
-      people.append(person);
-    }
     const { day, text, menuItem } = requests[0];
     const label = [];
-    if (menuItem?.menuNumber) label.push(textElement('span', 'catalog-number', menuItem.menuNumber));
-    label.push(textElement('strong', 'request-text group-title', text));
+    if (menuItem) label.push(textElement('span', 'catalog-number', menuItem.menuNumber || '??'));
+    const title = textElement('span', 'group-title', '');
+    title.append(textElement('strong', 'request-text', text));
+    const sortedVariants = [...variants].sort(([a], [b]) => Number(!a) - Number(!b) || alphabetical.compare(a, b));
+    for (const [variant, orders] of sortedVariants) {
+      const description = variant ? orders[0].modification : 'normal';
+      if (customized) title.append(textElement('span', 'variant', `${orders.length}× ${description}`));
+      const byPerson = groupBy(orders, (item) => item.userId);
+      const sortedPeople = [...byPerson.values()].sort((a, b) => alphabetical.compare(a[0].userName, b[0].userName));
+      for (const personOrders of sortedPeople) {
+        const person = textElement('li', '', '');
+        const who = textElement('span', '', personOrders[0].userName);
+        if (customized) who.append(textElement('span', 'request-byline', description));
+        person.append(who);
+        if (personOrders.length > 1) person.append(textElement('span', 'group-quantity', `×${personOrders.length}`));
+        people.append(person);
+      }
+    }
+    label.push(title);
     label.push(textElement('span', 'group-quantity', `×${requests.length}`));
     list.append(requestGroup(`requests:${day}:${key}`, label, people));
   }
@@ -668,9 +711,26 @@ logoutButton.addEventListener('click', () => {
   nameInput.focus();
 });
 
-input.addEventListener('input', () => {
-  selectedMenuItemId = undefined;
+input.addEventListener('input', saveRequestDraft);
+modification.addEventListener('input', saveRequestDraft);
+removeDish.addEventListener('click', () => {
+  input.value = '';
+  setSelectedDish();
   saveRequestDraft();
+  input.focus();
+});
+function removeEmptyDish(event) {
+  if (!event.isComposing && !modification.value) {
+    event.preventDefault();
+    removeDish.click();
+  }
+}
+modification.addEventListener('keydown', (event) => {
+  if (event.key === 'Backspace') removeEmptyDish(event);
+});
+// Some mobile keyboards report deletion only through beforeinput.
+modification.addEventListener('beforeinput', (event) => {
+  if (event.inputType === 'deleteContentBackward') removeEmptyDish(event);
 });
 form.addEventListener('submit', (event) => {
   event.preventDefault();
@@ -684,10 +744,13 @@ form.addEventListener('submit', (event) => {
   }
   change('add', async () => {
     saveRequestDraft();
-    input.readOnly = true;
+    input.readOnly = modification.readOnly = removeDish.disabled = true;
     suggestions.close();
     try {
-      const { request } = await api('POST', { text, name: currentUser.name, menuItemId: selectedMenuItemId });
+      const { request } = await api('POST', {
+        text, name: currentUser.name, menuItemId: selectedMenuItemId,
+        modification: selectedMenuItemId ? modification.value.trim() || undefined : undefined,
+      });
       if (board) {
         board.requests.push(request);
         if (request.day > board.today) board.today = request.day;
@@ -695,9 +758,9 @@ form.addEventListener('submit', (event) => {
       renderView();
       announce('Bestellung hinzugefügt.', !board);
       celebrateRequest(addButton);
-      if (!historyView() && document.activeElement === document.body) input.focus();
+      if (!historyView() && document.activeElement === document.body) (selectedMenuItemId ? modification : input).focus();
     } finally {
-      input.readOnly = false;
+      input.readOnly = modification.readOnly = removeDish.disabled = false;
     }
   });
 });

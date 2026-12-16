@@ -56,6 +56,14 @@ export async function handleBoard(request) {
         id: randomUUID(), userId: currentUser.id, userName: currentUser.name,
         text, paid: false, createdAt: new Date().toISOString(),
       };
+      if (body.modification !== undefined) {
+        if (body.menuItemId === undefined || typeof body.modification !== 'string'
+          || body.modification.length > maxRequestLength) {
+          return json({ error: 'Gib für Extras einen gültigen Menüeintrag und einen kurzen Text an.' }, 400);
+        }
+        const modification = body.modification.trim().replace(/\s+/gu, ' ');
+        if (modification) item.modification = modification;
+      }
       if (body.menuItemId !== undefined) {
         const selected = catalog.byId.get(body.menuItemId);
         if (!selected || selected.name !== text) {

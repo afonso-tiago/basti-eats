@@ -6,15 +6,19 @@ In **Zahlungen**, click the button in your row. Choose **Bezahlt** to record how
 
 Each day's paid and requested totals appear side by side below the list. Older payments without an amount remain marked paid but don't contribute to the total. Adding an order doesn't change a recorded payment. Expand a participant's row to see listed prices per item, separate from the amount recorded as paid.
 
-The request field remembers your last draft in local storage. Search the restaurant menu by name, menu number, alias or ingredient, or reuse a previous order. Pick a menu result to attach its restaurant and listed price, or open its info button to see the description. You can also submit your own text without picking a result.
+The request field remembers your last draft in local storage. Search the restaurant menu by name, menu number, alias or ingredient, or reuse a previous order. Pick a menu result to attach its restaurant and listed price, or open its info button to see the description. After selecting a dish, press **+** immediately or enter optional changes in **Extras**. Use **×** or Backspace in the empty Extras field to choose another dish. You can also submit your own text without picking a result.
 
-The menu and restaurant directory live in `public/menu.json` and `public/restaurants.json`. Menu orders keep the price listed when they were added.
+The shared list counts each variation separately under the dish. Expand the dish to see who ordered each version. The payment suggestion uses the listed price. Adjust the amount manually if extras cost more.
 
 The theme button cycles through Light, Dark, and Auto. Auto follows your device setting. Your choice is remembered in this browser.
 
 When there is one other participant requesting money and their payment link is available, **Bezahlt** offers to open that link with the recorded euro amount. This option starts checked and remembers your choice. The app opens the payment provider after saving, but the transfer itself still needs your confirmation there.
 
 Basti Eats can be installed from a supported browser over HTTPS or localhost. After the first visit, the app interface is available offline. Viewing shared requests and submitting changes require a connection.
+
+## Editing the data
+
+See [JSON file formats](docs/data-formats.md) for field definitions and examples for the [menu](docs/data-formats.md#menu), [restaurants](docs/data-formats.md#restaurants) and [payment links](docs/data-formats.md#payment-links). All three files are public. Only add payment links with the person's consent. Menu orders keep the price listed when they were added.
 
 ## Run locally
 
@@ -28,7 +32,7 @@ Open <http://127.0.0.1:3000>. The dev server restarts when backend code changes.
 
 The default timezone is `Europe/Berlin`. To change it, set `BOARD_TIME_ZONE` in `.env` locally or in the environment on Vercel.
 
-Run `npm test` to check payment storage, validation, and totals.
+Run `npm test` to check menu search, order storage, payment links and totals.
 
 ## Deploy to Vercel
 
@@ -37,9 +41,3 @@ Run `npm test` to check payment storage, validation, and totals.
 3. Deploy. The Redis board starts empty. To test against Redis locally, put the same variables in `.env` and run `npm run dev`.
 
 Anyone with the board URL can enter any name. Payment controls match names without regard to capitalization or extra spaces. Use a distinct name if someone on the team shares yours.
-
-### Public payment links
-
-Everyone can read `public/payment-links.json`. Only add people who agree to publish their name and link. Edit the JSON object using board names as keys and redeploy. The app loads the directory automatically on page load and when reconnecting.
-
-Use a base PayPal.Me link without an amount. For example, entering `12,34` appends `/12.34EUR` to the PayPal.Me link after the board confirms the recipient. For other HTTPS payment providers, use a URL template with `{amount}` in its path or query where the provider expects a decimal EUR amount.

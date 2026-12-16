@@ -32,11 +32,11 @@
   </svg>
   <header class="topbar" id="topbar" hidden>
     <div class="topbar-content">
-      <nav class="navigation" id="navigation" aria-label="Bestellübersicht">
+      <nav class="navigation" aria-label="Bestellübersicht">
         <a href="#today" id="today-link" aria-label="Heute" title="Heute" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#calendar"/></svg></a>
         <a href="#history" id="history-link" aria-label="Verlauf" title="Verlauf"><svg class="icon" aria-hidden="true"><use href="#history"/></svg></a>
       </nav>
-      <div class="profile" id="profile">
+      <div class="profile">
         <h1 class="profile-name" id="profile-name" tabindex="-1" dir="auto"></h1>
         <button class="logout-button" id="logout-button" type="button" aria-label="Abmelden" title="Abmelden"><svg class="icon" aria-hidden="true"><use href="#log-out"/></svg></button>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Darstellung ist auf „Automatisch“ eingestellt. Zu „Hell“ wechseln." title="Darstellung ist auf „Automatisch“ eingestellt. Zu „Hell“ wechseln."><svg class="icon" aria-hidden="true"><use href="#theme-auto"/></svg></button>
@@ -69,6 +69,12 @@
           <div class="request-field">
             <label class="sr-only" for="request-text">Deine Bestellung</label>
             <input id="request-text" name="text" type="text" maxlength="200" required autocomplete="off" placeholder="Menü oder eigene Bestellung" role="combobox" aria-autocomplete="list" aria-haspopup="grid" aria-controls="request-suggestions" aria-expanded="false">
+            <div class="selected-dish" id="selected-dish" hidden>
+              <button type="button" class="dish-chip" id="remove-dish">
+                <span id="dish-name"></span><span aria-hidden="true">×</span>
+              </button>
+              <input id="modification" type="text" maxlength="200" autocomplete="off" placeholder="Extras …" aria-label="Extras und Änderungen (optional)">
+            </div>
             <ul id="request-suggestions" class="suggestions" role="grid" aria-label="Menü und frühere Bestellungen" hidden></ul>
           </div>
           <button class="add-button request-submit" id="add-button" type="submit" aria-label="Bestellung hinzufügen" title="Bestellung hinzufügen" disabled><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>

@@ -1,5 +1,5 @@
 const cachePrefix = 'basti-eats-shell-';
-const cacheName = `${cachePrefix}v18`;
+const cacheName = `${cachePrefix}v19`;
 const shellAssets = new Set([
   '/',
   '/style.css',

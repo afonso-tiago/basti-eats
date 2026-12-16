@@ -1241,6 +1241,20 @@
   },
   {
     "restaurantId": "pizzeria-memo",
+    "name": "Falafel Dürüm",
+    "menuNumber": null,
+    "description": "Gerollt mit drei Falafeln, Cocktailsauce, gemischtem Salat und Zwiebeln.",
+    "price": 8,
+    "lastUpdated": "2026-12-16",
+    "source": null,
+    "searchAliases": [
+      "falafel dueruem",
+      "falafel wrap",
+      "falafel rolle"
+    ]
+  },
+  {
+    "restaurantId": "pizzeria-memo",
     "name": "Falafel Teller",
     "menuNumber": "162",
     "description": "Fünf Falafel mit Pommes, Cocktailsauce, gemischtem Salat und Zwiebeln.",
