@@ -35,14 +35,6 @@ export function paymentDrafts(payment, ownRequests, dayRequests, alreadyRequeste
   return { paid: draft('paid', ownRequests), receive: draft('receive', dayRequests, alreadyRequestedCents) };
 }
 
-export function orderPayment(requests, saved) {
-  if (!saved) {
-    return { kind: requests.every((item) => item.paid) ? 'paid' : 'open', amountCents: null };
-  }
-  const { kind, amountCents } = saved;
-  return { kind, amountCents };
-}
-
 export function paymentTotals(payments) {
   let paid = 0;
   let requested = 0;

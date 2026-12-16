@@ -84,13 +84,12 @@ Without Redis, the development server reads two Git-ignored JSON arrays. Keep pr
     "userId": "alex",
     "userName": "Alex",
     "text": "Pizza",
-    "paid": false,
     "createdAt": "2026-12-16T10:00:00.000Z"
   }
 ]
 ```
 
-Each request has a unique ID, a normalized user ID, a display name, order text, a legacy payment flag and an ISO timestamp. A menu order also stores a `menuItem` snapshot with the dish ID, restaurant details, menu number, description, optional original name and integer `priceCents`. Optional `modification` text stores up to 200 characters of changes separately from the dish name.
+Each request has a unique ID, a normalized user ID, a display name, order text and an ISO timestamp. A menu order also stores a `menuItem` snapshot with the dish ID, restaurant details, menu number, description, optional original name and integer `priceCents`. Optional `modification` text stores up to 200 characters of changes separately from the dish name.
 
 ### `.data/payments.json`
 
@@ -105,7 +104,7 @@ Each request has a unique ID, a normalized user ID, a display name, order text, 
 ]
 ```
 
-Each payment has a `day` in `YYYY-MM-DD` format, a `userId`, a `kind` of `paid`, `receive` or `open`, and `amountCents` as an integer or `null` for open payments. There is one record per person per day.
+Each payment has a `day` in `YYYY-MM-DD` format, a `userId`, a `kind` of `paid`, `receive` or `open`, and `amountCents` as an integer or `null`. Open payments and historical paid entries with unknown amounts use `null`. Those historical entries display as paid and are excluded from monetary totals. Each person has at most one payment record per day. Without a record, the board shows the payment as open.
 
 Set `BOARD_DATA_FILE` to change the requests path. The default payments file is `payments.json` in the same directory. Set `PAYMENTS_DATA_FILE` to override it. The server seeds a missing requests file with demo orders and a missing payments file with an empty array. Use `[]` to start either file empty.
 

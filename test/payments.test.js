@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { handleBoard } from '../api/board.js';
-import { orderPayment, parseEuros, paymentDrafts, paymentTotals } from '../public/payments.js';
+import { parseEuros, paymentDrafts, paymentTotals } from '../public/payments.js';
 import { boardDay } from '../server/board.js';
 
 test('amount entry parses euro and cent digits without rounding', () => {
@@ -40,20 +40,14 @@ test('payment defaults use own menu prices for paid and the whole day for money 
   });
 });
 
-test('recorded amounts are independent of items and exclude unknown legacy amounts from totals', () => {
-  const first = { id: 'a', paid: true };
-  const second = { id: 'b', paid: false, menuItem: { priceCents: 800 } };
-  const paid = { kind: 'paid', amountCents: 1250, requestIds: ['a'] };
-  assert.deepEqual(orderPayment([first], paid), { kind: 'paid', amountCents: 1250 });
-  assert.deepEqual(orderPayment([first, second], paid), { kind: 'paid', amountCents: 1250 });
-  assert.deepEqual(orderPayment([first, second]), { kind: 'open', amountCents: null });
+test('historical payments with unknown amounts stay paid and do not inflate totals', () => {
   assert.deepEqual(paymentTotals([
-    orderPayment([first, second], paid),
-    orderPayment([first], { ...paid, amountCents: 75 }),
-    orderPayment([first]),
-    orderPayment([first, second], { kind: 'receive', amountCents: 1800 }),
-    orderPayment([second], { kind: 'receive', amountCents: 2200 }),
-    orderPayment([first], { kind: 'open', amountCents: null }),
+    { kind: 'paid', amountCents: 1250 },
+    { kind: 'paid', amountCents: 75 },
+    { kind: 'paid', amountCents: null },
+    { kind: 'receive', amountCents: 1800 },
+    { kind: 'receive', amountCents: 2200 },
+    { kind: 'open', amountCents: null },
   ]), { paid: 1325, requested: 4000, withoutAmount: 1 });
 });
 
@@ -79,9 +73,9 @@ test('board saves, edits and resets only the current participant’s payment', a
   const day = boardDay(now);
   const history = '2024-01-01';
   writeFileSync(file, JSON.stringify([
-    { id: 'alex', userId: 'alex', userName: 'Alex', createdAt: now.toISOString(), text: 'Pizza', paid: true },
-    { id: 'kim', userId: 'kim', userName: 'Kim', createdAt: now.toISOString(), text: 'Ramen', paid: false },
-    { id: 'alex-history', userId: 'alex', userName: 'Alex', createdAt: `${history}T12:00:00Z`, text: 'Ramen', paid: false },
+    { id: 'alex', userId: 'alex', userName: 'Alex', createdAt: now.toISOString(), text: 'Pizza' },
+    { id: 'kim', userId: 'kim', userName: 'Kim', createdAt: now.toISOString(), text: 'Ramen' },
+    { id: 'alex-history', userId: 'alex', userName: 'Alex', createdAt: `${history}T12:00:00Z`, text: 'Ramen' },
   ]));
 
   async function board(method, body) {
@@ -90,9 +84,7 @@ test('board saves, edits and resets only the current participant’s payment', a
   }
   const patch = (options = {}) => board('PATCH', { day, name: '  ALEX  ', kind: 'paid', amountCents: 1225, ...options });
 
-  const legacy = await board('GET');
-  assert.deepEqual(legacy.data.payments, []);
-  assert.equal(legacy.data.requests[0].paid, true);
+  assert.deepEqual((await board('GET')).data.payments, []);
   assert.equal((await patch({ userId: 'kim' })).status, 403);
   assert.equal((await patch({ name: 'Sam' })).status, 404);
   assert.equal((await patch({ kind: 'partial' })).status, 400);
@@ -109,11 +101,11 @@ test('board saves, edits and resets only the current participant’s payment', a
   assert.deepEqual(JSON.parse(readFileSync(paymentsFile, 'utf8')), [saved.data.payment]);
   const newOrder = await board('POST', { name: 'Alex', text: 'Wrap' });
   assert.equal(newOrder.status, 201);
+  assert.equal(Object.hasOwn(newOrder.data.request, 'paid'), false);
   assert.equal(JSON.parse(readFileSync(file, 'utf8')).length, 4);
   assert.deepEqual(JSON.parse(readFileSync(paymentsFile, 'utf8')), [saved.data.payment]);
   const withAddedOrder = (await board('GET')).data;
-  assert.deepEqual(orderPayment(withAddedOrder.requests.filter((item) => item.userId === 'alex' && item.day === day),
-    withAddedOrder.payments[0]), { kind: 'paid', amountCents: 1225 });
+  assert.deepEqual(withAddedOrder.payments, [saved.data.payment]);
 
   assert.equal((await patch({ kind: 'receive', amountCents: 3000 })).status, 200);
   assert.equal((await patch({ name: 'Kim', kind: 'receive', amountCents: 1100 })).status, 200);
@@ -135,5 +127,5 @@ test('board saves, edits and resets only the current participant’s payment', a
   const final = (await board('GET')).data;
   assert.equal(final.payments.find((item) => item.userId === 'kim').amountCents, 1100);
   assert.equal(final.payments.find((item) => item.day === history).kind, 'paid');
-  assert.equal(orderPayment([final.requests[0]], final.payments.find((item) => item.day === day && item.userId === 'alex')).kind, 'open');
+  assert.equal(final.payments.find((item) => item.day === day && item.userId === 'alex').kind, 'open');
 });

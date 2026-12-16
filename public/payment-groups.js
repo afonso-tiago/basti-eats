@@ -1,5 +1,5 @@
 import { alphabetical, formatDay, groupBy, icon, requestGroup, textElement } from './board-ui.js';
-import { formatEuros, orderPayment, paymentKey, paymentTotals } from './payments.js';
+import { formatEuros, paymentKey, paymentTotals } from './payments.js';
 import { requestList } from './request-groups.js';
 
 const avatarColors = ['peach', 'lilac', 'sage', 'yellow'];
@@ -55,7 +55,8 @@ function paymentSummary(entries) {
 export function paymentGroups(items, { savedPayments, clock, userId, editPayment }) {
   const entries = [...groupBy(items, (item) => item.userId).values()].map((requests) => {
     const order = requests[0];
-    return { order, requests, payment: orderPayment(requests, savedPayments.get(paymentKey(order))) };
+    const payment = savedPayments.get(paymentKey(order)) ?? { kind: 'open', amountCents: null };
+    return { order, requests, payment };
   }).sort((a, b) => alphabetical.compare(a.order.userName, b.order.userName));
   const recipients = entries.filter(({ payment }) => payment.kind === 'receive')
     .map(({ order, payment }) => ({ userId: order.userId, userName: order.userName, amountCents: payment.amountCents }));

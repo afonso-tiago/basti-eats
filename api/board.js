@@ -54,7 +54,7 @@ export async function handleBoard(request) {
       }
       const item = {
         id: randomUUID(), userId: currentUser.id, userName: currentUser.name,
-        text, paid: false, createdAt: new Date().toISOString(),
+        text, createdAt: new Date().toISOString(),
       };
       if (body.modification !== undefined) {
         if (body.menuItemId === undefined || typeof body.modification !== 'string'
