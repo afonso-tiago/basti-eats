@@ -2,7 +2,7 @@ import { createCatalog } from './catalog.js';
 import { maxNameLength, userFromName } from './identity.js';
 import { celebrateRequest } from './ingredient-confetti.js';
 import { setupPaymentDialog } from './payment-dialog.js';
-import { paymentLinkRecipient, paymentUrlForAmount } from './payment-links.js';
+import { normalizePaymentLinks, paymentLinkRecipient, paymentUrlForAmount } from './payment-links.js';
 import { setupPaymentSettings } from './payment-settings.js';
 import { formatEuros, menuPrice, orderPayment, paymentKey, paymentTotals } from './payments.js';
 import { createRequestSearch } from './request-search.js';
@@ -13,9 +13,6 @@ const byId = (id) => document.getElementById(id);
 const nameForm = byId('name-form');
 const nameInput = byId('user-name');
 const logoutButton = byId('logout-button');
-const settingsLink = byId('settings-link');
-const settingsBack = byId('settings-back');
-const settingsView = byId('settings-view');
 const form = byId('request-form');
 const input = byId('request-text');
 const addButton = byId('add-button');
@@ -24,7 +21,7 @@ const groups = byId('request-groups');
 const viewTabs = byId('request-tabs');
 const tabButtons = [...viewTabs.querySelectorAll('[role="tab"]')];
 const panels = [...groups.children];
-const paymentSettings = setupPaymentSettings(settingsView, byId('payment-sync-dialog'));
+const paymentSettings = setupPaymentSettings();
 const paymentEditor = setupPaymentDialog(byId('payment-dialog'), paymentSettings);
 const infoDialog = byId('info-dialog');
 const alphabetical = new Intl.Collator('de-DE', { sensitivity: 'base', numeric: true });
@@ -57,6 +54,18 @@ const suggestions = setupRequestSuggestions(input, byId('request-suggestions'),
     saveRequestDraft();
   }, (item) => infoButton(`Details zu ${item.name}`, () => showMenuInfo(item)));
 
+let paymentLinks = {};
+async function loadPaymentLinks() {
+  try {
+    const response = await fetch('/payment-links.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return;
+    paymentLinks = normalizePaymentLinks(await response.json());
+    paymentEditor.refreshTransfer();
+  } catch {
+    // Payments can still be recorded without a transfer link.
+  }
+}
+
 async function loadMenu() {
   if (menuLoading || menuLoaded) return;
   menuLoading = true;
@@ -74,7 +83,7 @@ async function loadMenu() {
     search = createRequestSearch(catalog);
     restaurantsById = catalog.restaurantsById;
     menuLoaded = true;
-    if (board && currentUser && !historyView() && !showSettings() && requestView === 'requests') renderView();
+    if (board && currentUser && !historyView() && requestView === 'requests') renderView();
     suggestions.refresh();
   } catch {
     // The composer and previous requests still work without the catalog.
@@ -195,10 +204,6 @@ function historyView() {
   return location.hash === '#history';
 }
 
-function showSettings() {
-  return location.hash === '#settings';
-}
-
 function formatDay(day, formatter = fullDate) {
   return formatter.format(new Date(`${day}T12:00:00Z`));
 }
@@ -256,7 +261,7 @@ function paymentTransfer({ day, userId }) {
   const recipients = (board.payments ?? []).filter((entry) => entry.day === day && entry.kind === 'receive'
     && entry.userId !== userId && participants.has(entry.userId))
     .map((entry) => ({ userId: entry.userId, userName: participants.get(entry.userId) }));
-  return paymentLinkRecipient(recipients, paymentSettings.links());
+  return paymentLinkRecipient(recipients, paymentLinks);
 }
 
 function paymentBadge({ order, payment, requests }, recipients, dayRequests) {
@@ -533,24 +538,15 @@ function renderRequests(items, history) {
 
 function renderView() {
   const signedIn = Boolean(currentUser);
-  const settings = signedIn && showSettings();
   byId('welcome').hidden = signedIn;
   byId('topbar').hidden = !signedIn;
-  byId('navigation').hidden = !signedIn || settings;
-  byId('profile').hidden = !signedIn || settings;
-  byId('settings-bar').hidden = !settings;
-  settingsView.hidden = !settings;
-  byId('board-view').hidden = !signedIn || settings;
+  byId('board-view').hidden = !signedIn;
   const profileName = byId('profile-name');
   profileName.textContent = currentUser?.name ?? '';
   profileName.title = currentUser?.name ?? '';
   if (!signedIn) {
     suggestions.close();
     renderControls();
-    return;
-  }
-  if (settings) {
-    suggestions.close();
     return;
   }
 
@@ -657,7 +653,7 @@ nameForm.addEventListener('submit', (event) => {
   }
   if (historyView()) window.history.replaceState(window.history.state, '', '#today');
   setCurrentUser(user);
-  byId(showSettings() ? 'settings-heading' : 'profile-name').focus();
+  byId('profile-name').focus();
 });
 
 logoutButton.addEventListener('click', () => {
@@ -800,28 +796,14 @@ window.addEventListener('storage', (event) => {
   paymentEditor.refreshTransfer();
 });
 function renderLocation() {
-  const wasSettings = !settingsView.hidden;
-  if (!showSettings()) paymentSettings.close();
-  else paymentEditor.close();
   announce('');
   renderView();
   window.scrollTo(0, 0);
-  if (currentUser && showSettings()) byId('settings-heading').focus({ preventScroll: true });
-  else if (currentUser && wasSettings) settingsLink.focus({ preventScroll: true });
 }
 window.addEventListener('hashchange', renderLocation);
-settingsLink.addEventListener('click', (event) => {
-  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-  event.preventDefault();
-  window.history.pushState({ paymentSettingsFrom: historyView() ? '#history' : '#today' }, '', '#settings');
-  renderLocation();
-});
-settingsBack.addEventListener('click', () => {
-  if (window.history.state?.paymentSettingsFrom) window.history.back();
-  else location.replace('#today');
-});
 window.addEventListener('focus', refresh);
 window.addEventListener('online', refresh);
+window.addEventListener('online', loadPaymentLinks);
 window.addEventListener('online', loadMenu);
 window.setInterval(refresh, 30_000);
 restoreRequestDraft();
@@ -829,6 +811,7 @@ paymentSettings.setUser(currentUser?.id);
 renderView();
 refresh();
 loadMenu();
+loadPaymentLinks();
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/service-worker.js').catch((error) => console.error('Service worker registration failed:', error));

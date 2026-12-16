@@ -12,8 +12,6 @@ try {
   if (error.code !== 'ENOENT') throw error;
 }
 const { handleBoard } = await import('../api/board.js');
-const { handlePaymentLinks } = await import('../api/payment-links.js');
-const apiRoutes = new Map([['/api/board', handleBoard], ['/api/payment-links', handlePaymentLinks]]);
 
 const port = Number(process.env.PORT || 3000);
 const host = process.env.BOARD_HOST || '127.0.0.1';
@@ -29,14 +27,13 @@ createServer(async (incoming, outgoing) => {
   const url = new URL(incoming.url, `http://${host}:${port}`);
 
   try {
-    const handleApi = apiRoutes.get(url.pathname);
-    if (handleApi) {
+    if (url.pathname === "/api/board") {
       const init = { method: incoming.method, headers: incoming.headers };
       if (incoming.method !== 'GET' && incoming.method !== 'HEAD') {
         init.body = Readable.toWeb(incoming);
         init.duplex = 'half';
       }
-      const response = await handleApi(new Request(url, init));
+      const response = await handleBoard(new Request(url, init));
       outgoing.writeHead(response.status, Object.fromEntries(response.headers));
       outgoing.end(Buffer.from(await response.arrayBuffer()));
       return;

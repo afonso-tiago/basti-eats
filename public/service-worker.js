@@ -1,5 +1,5 @@
 const cachePrefix = 'basti-eats-shell-';
-const cacheName = `${cachePrefix}v15`;
+const cacheName = `${cachePrefix}v16`;
 const shellAssets = new Set([
   '/',
   '/style.css',
@@ -7,6 +7,7 @@ const shellAssets = new Set([
   '/app.js',
   '/catalog.js',
   '/menu.json',
+  '/payment-links.json',
   '/restaurants.json',
   '/payment-dialog.js',
   '/payment-links.js',
