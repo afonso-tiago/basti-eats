@@ -32,7 +32,9 @@ export function paymentDrafts(payment, ownRequests, dayRequests, alreadyRequeste
     return { amount: (remaining / 100).toFixed(2).replace('.', ','), hasUnpricedItems };
   }
 
-  return { paid: draft('paid', ownRequests), receive: draft('receive', dayRequests, alreadyRequestedCents) };
+  const ownIds = new Set(ownRequests.map(item => item.id));
+  const otherRequests = dayRequests.filter(item => !ownIds.has(item.id));
+  return { paid: draft('paid', ownRequests), receive: draft('receive', otherRequests, alreadyRequestedCents) };
 }
 
 export function paymentTotals(payments) {

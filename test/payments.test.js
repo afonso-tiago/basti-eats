@@ -14,21 +14,22 @@ test('amount entry parses euro and cent digits without rounding', () => {
   for (const value of ['1e2', '-1', '12,345', '10000', '']) assert.equal(parseEuros(value), null);
 });
 
-test('payment defaults use own menu prices for paid and the whole day for money requests', () => {
-  const own = [{ menuItem: { priceCents: 325 } }, { menuItem: { priceCents: 800 } }];
-  const day = [...own, { menuItem: { priceCents: 1150 } }, { text: 'Custom order' }];
+test('payment defaults use own prices for paid and only other orders for money requests', () => {
+  const own = [{ id: 'a', menuItem: { priceCents: 325 } }, { id: 'b', menuItem: { priceCents: 800 } }];
+  assert.equal(paymentDrafts({ kind: 'open' }, own, own).receive.amount, '');
+  const day = [...own, { id: 'c', menuItem: { priceCents: 1150 } }, { id: 'd', text: 'Custom order' }];
   assert.deepEqual(paymentDrafts({ kind: 'open', amountCents: null }, own, day), {
     paid: { amount: '11,25', hasUnpricedItems: false },
-    receive: { amount: '22,75', hasUnpricedItems: true },
+    receive: { amount: '11,50', hasUnpricedItems: true },
   });
   assert.deepEqual(paymentDrafts({ kind: 'open', amountCents: null }, own, day, 1090), {
     paid: { amount: '11,25', hasUnpricedItems: false },
-    receive: { amount: '11,85', hasUnpricedItems: true },
+    receive: { amount: '0,60', hasUnpricedItems: true },
   });
   assert.equal(paymentDrafts({ kind: 'open', amountCents: null }, own, day, 4000).receive.amount, '0,00');
   assert.deepEqual(paymentDrafts({ kind: 'paid', amountCents: 950 }, [day.at(-1), ...own], day), {
     paid: { amount: '9,50', hasUnpricedItems: false },
-    receive: { amount: '22,75', hasUnpricedItems: true },
+    receive: { amount: '11,50', hasUnpricedItems: false },
   });
   assert.deepEqual(paymentDrafts({ kind: 'receive', amountCents: 2100 }, own, day, 1090), {
     paid: { amount: '11,25', hasUnpricedItems: false },
