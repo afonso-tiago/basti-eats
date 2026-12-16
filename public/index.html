@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#faf8f3">
   <meta name="description" content="Essensbestellungen und Zahlungen im Team verfolgen.">
@@ -107,7 +107,7 @@
   </main>
   <dialog class="payment-dialog" id="payment-dialog" aria-labelledby="payment-title" aria-describedby="payment-explanation">
     <form class="payment-editor" novalidate>
-      <h2 id="payment-title">Zahlung eintragen</h2>
+      <h2 id="payment-title" tabindex="-1" autofocus>Zahlung eintragen</h2>
       <fieldset class="payment-modes" aria-label="Art der Zahlung">
         <label><input type="radio" name="payment-kind" value="paid" checked><span>Bezahlt</span></label>
         <label><input type="radio" name="payment-kind" value="receive"><span>Geld anfordern</span></label>

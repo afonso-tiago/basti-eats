@@ -91,11 +91,28 @@ export function requestGroup(key, label, content, status) {
     else expandedGroups.delete(key);
   }
   setExpanded(expandedGroups.has(key));
-  toggle.addEventListener('click', () => setExpanded(details.hidden));
+  let transition;
+  function toggleDetails() {
+    const opening = details.hidden;
+    const animate = !status && row.animate && matchMedia('(prefers-reduced-motion: no-preference)').matches;
+    const start = animate && row.getBoundingClientRect().height;
+    transition?.cancel();
+    setExpanded(opening);
+    if (!animate) return;
+
+    // Measure both layouts because the variation summary disappears when people are shown.
+    const end = row.getBoundingClientRect().height;
+    transition = row.animate(
+      { height: [`${start}px`, `${end}px`], overflow: ['hidden', 'hidden'] },
+      { duration: 180, easing: 'ease-out' },
+    );
+    if (opening) details.animate({ opacity: [0, 1] }, { duration: 180, easing: 'ease-out' });
+  }
+  toggle.addEventListener('click', toggleDetails);
   row.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || details.hidden) return;
     event.preventDefault();
-    setExpanded(false);
+    toggleDetails();
     toggle.focus();
   });
   return row;

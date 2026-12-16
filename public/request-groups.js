@@ -27,10 +27,10 @@ export function requestList(items, { clock, removeRequest }) {
     label.append(time);
     row.append(label);
     if (!removeRequest && cents !== null) {
-      row.classList.add('catalog-line', 'payment-order-detail');
+      row.classList.add('payment-order-detail');
       const price = textElement('span', 'catalog-price', '');
       price.append(textElement('span', 'sr-only', 'Menüpreis: '), formatEuros(cents));
-      row.prepend(price);
+      row.append(price);
     }
     if (removeRequest) {
       const remove = textElement('button', 'remove-request', '');
@@ -63,17 +63,22 @@ function orderGroups(items) {
     title.append(textElement('strong', 'request-text', text));
     const sortedVariants = [...variants].sort(([a], [b]) => Number(!a) - Number(!b) || alphabetical.compare(a, b));
     for (const [variant, orders] of sortedVariants) {
-      const description = variant ? orders[0].modification : 'normal';
-      if (customized) title.append(textElement('span', 'variant', `${orders.length}× ${description}`));
       const byPerson = groupBy(orders, (item) => item.userId);
       const sortedPeople = [...byPerson.values()].sort((a, b) => alphabetical.compare(a[0].userName, b[0].userName));
-      for (const personOrders of sortedPeople) {
-        const person = textElement('li', '', '');
-        const who = textElement('span', '', personOrders[0].userName);
-        if (customized) who.append(textElement('span', 'request-byline', description));
-        person.append(who);
-        if (personOrders.length > 1) person.append(textElement('span', 'group-quantity', `×${personOrders.length}`));
-        people.append(person);
+      if (customized) {
+        const description = variant ? orders[0].modification : 'normal';
+        const summary = `${orders.length}× ${description}`;
+        title.append(textElement('span', 'variant', summary));
+        const group = textElement('li', 'variant-group', '');
+        const names = sortedPeople.map(rows => rows[0].userName + (rows.length > 1 ? ` ×${rows.length}` : ''));
+        group.append(textElement('strong', '', summary), textElement('span', '', names.join(', ')));
+        people.append(group);
+      } else {
+        for (const personOrders of sortedPeople) {
+          const person = textElement('li', '', personOrders[0].userName);
+          if (personOrders.length > 1) person.append(textElement('span', 'group-quantity', `×${personOrders.length}`));
+          people.append(person);
+        }
       }
     }
     label.push(title);
