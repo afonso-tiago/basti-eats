@@ -47,7 +47,7 @@ const pending = new Set();
 let refreshing = false;
 let revision = 0;
 let selectedMenuItemId;
-let menuById;
+let menuCatalog;
 let menuLoading = false;
 let menuLoaded = false;
 const noRequests = [];
@@ -82,7 +82,7 @@ async function loadMenu() {
       return response.json();
     }));
     const catalog = createCatalog(menu, restaurants);
-    menuById = catalog.byId;
+    menuCatalog = catalog;
     reconcileDraft();
     search = createRequestSearch(catalog);
     restaurantsById = catalog.restaurantsById;
@@ -116,9 +116,9 @@ function setSelectedDish(id, extras = '') {
 }
 
 function reconcileDraft() {
-  if (!menuById || !selectedMenuItemId) return;
-  const item = menuById.get(selectedMenuItemId);
-  if (item?.name === input.value) return;
+  if (!menuCatalog || !selectedMenuItemId) return;
+  const item = menuCatalog.byId.get(menuCatalog.resolveId(selectedMenuItemId));
+  if (item?.name === input.value && item.id === selectedMenuItemId) return;
   if (item) {
     input.value = item.name;
     setSelectedDish(item.id, modification.value);

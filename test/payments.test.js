@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -60,8 +60,9 @@ test('recorded amounts are independent of items and exclude unknown legacy amoun
 test('board saves, edits and resets only the current participant’s payment', async (t) => {
   const folder = mkdtempSync(join(tmpdir(), 'basti-eats-test-'));
   const file = join(folder, 'requests.json');
+  const paymentsFile = join(folder, 'payments.json');
   const localEnv = {
-    BOARD_DATA_FILE: file, KV_REST_API_URL: '', KV_REST_API_TOKEN: '',
+    BOARD_DATA_FILE: file, PAYMENTS_DATA_FILE: '', KV_REST_API_URL: '', KV_REST_API_TOKEN: '',
     UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', NODE_ENV: 'test', VERCEL: '',
   };
   const previous = Object.fromEntries(Object.keys(localEnv).map((key) => [key, process.env[key]]));
@@ -99,11 +100,17 @@ test('board saves, edits and resets only the current participant’s payment', a
     assert.equal((await patch({ amountCents: invalid })).status, 400);
   }
 
+  const originalOrders = readFileSync(file, 'utf8');
+  assert.deepEqual(JSON.parse(readFileSync(paymentsFile, 'utf8')), []);
   const saved = await patch();
   assert.equal(saved.status, 200);
   assert.deepEqual(saved.data.payment, { day, userId: 'alex', kind: 'paid', amountCents: 1225 });
+  assert.equal(readFileSync(file, 'utf8'), originalOrders);
+  assert.deepEqual(JSON.parse(readFileSync(paymentsFile, 'utf8')), [saved.data.payment]);
   const newOrder = await board('POST', { name: 'Alex', text: 'Wrap' });
   assert.equal(newOrder.status, 201);
+  assert.equal(JSON.parse(readFileSync(file, 'utf8')).length, 4);
+  assert.deepEqual(JSON.parse(readFileSync(paymentsFile, 'utf8')), [saved.data.payment]);
   const withAddedOrder = (await board('GET')).data;
   assert.deepEqual(orderPayment(withAddedOrder.requests.filter((item) => item.userId === 'alex' && item.day === day),
     withAddedOrder.payments[0]), { kind: 'paid', amountCents: 1225 });

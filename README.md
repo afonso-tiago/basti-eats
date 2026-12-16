@@ -18,7 +18,7 @@ Basti Eats can be installed from a supported browser over HTTPS or localhost. Af
 
 ## Editing the data
 
-See [JSON file formats](docs/data-formats.md) for field definitions and examples for the [menu](docs/data-formats.md#menu), [restaurants](docs/data-formats.md#restaurants) and [payment links](docs/data-formats.md#payment-links). All three files are public. Only add payment links with the person's consent. Menu orders keep the price listed when they were added.
+See [JSON file formats](docs/data-formats.md) for field definitions and examples for the [menu](docs/data-formats.md#menu), [restaurants](docs/data-formats.md#restaurants) and [payment links](docs/data-formats.md#payment-links). All three files are public. Only add payment links with the person's consent. Menu orders keep the price listed when they were added. See [Migrating old menu IDs](docs/data-formats.md#migrating-old-menu-ids) for local and Upstash commands.
 
 ## Run locally
 
@@ -28,7 +28,7 @@ With Node.js 22, run:
 npm run dev
 ```
 
-Open <http://127.0.0.1:3000>. The dev server restarts when backend code changes. The first run creates `.data/requests.json` with a few sample entries. New requests and payment changes persist across restarts. Your name is remembered in this browser's local storage. Choose **Log out** to clear it and enter another name.
+Open <http://127.0.0.1:3000>. The dev server restarts when backend code changes. Without Redis, the server creates missing [local data files](docs/data-formats.md#local-board-data) on first use. It seeds `.data/requests.json` with sample orders and starts `.data/payments.json` with an empty array. New requests and payment changes persist across restarts. Your name is remembered in this browser's local storage. Choose **Log out** to clear it and enter another name.
 
 The default timezone is `Europe/Berlin`. To change it, set `BOARD_TIME_ZONE` in `.env` locally or in the environment on Vercel.
 

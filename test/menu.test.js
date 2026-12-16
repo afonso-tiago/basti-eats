@@ -12,6 +12,20 @@ import restaurants from '../public/restaurants.json' with { type: 'json' };
 const catalog = createCatalog(menu, restaurants);
 const search = createRequestSearch(catalog);
 
+test('permanent IDs are unique and independent of dish names, numbers and prices', () => {
+  assert.equal(catalog.byId.size, menu.length);
+  for (const dish of menu) {
+    assert.ok(dish.id.startsWith(dish.restaurantId + '-'));
+    assert.equal('price' in dish, false);
+    assert.equal(catalog.byId.get(dish.id).priceCents, dish.priceCents);
+  }
+  const dish = menu.find(item => item.id === 'pizzeria-memo-doener-dueruem');
+  const changed = { ...dish, name: 'New name', originalName: 'New original', menuNumber: null, priceCents: 950 };
+  assert.equal(createCatalog([changed], restaurants).byId.get(dish.id).priceCents, 950);
+  assert.throws(() => createCatalog([dish, changed], restaurants), /duplicate/);
+  assert.throws(() => createCatalog([{ ...dish, priceCents: 8.5 }], restaurants), /priceCents/);
+});
+
 test('menu search ranks names and aliases ahead of ingredients and handles typos', () => {
   for (const [query, expected] of [
     ['pizza magherita', 'Pizza Margherita'],
@@ -43,7 +57,7 @@ test('renamed dishes keep their original menu identity and are searchable by eit
       const [result] = search(query, previous);
       assert.equal(result.text, name);
       assert.equal(result.item.originalName, originalName);
-      assert.equal(result.item.id, JSON.stringify(['pizzeria-memo', number, originalName]));
+      assert.equal(result.item.id, catalog.resolveId(JSON.stringify(['pizzeria-memo', number, originalName])));
     }
   }
 });
@@ -63,7 +77,7 @@ test('API snapshots prices for selected items and leaves custom orders unpriced'
   const folder = mkdtempSync(join(tmpdir(), 'basti-eats-menu-test-'));
   const file = join(folder, 'requests.json');
   const env = {
-    BOARD_DATA_FILE: file, KV_REST_API_URL: '', KV_REST_API_TOKEN: '',
+    BOARD_DATA_FILE: file, PAYMENTS_DATA_FILE: '', KV_REST_API_URL: '', KV_REST_API_TOKEN: '',
     UPSTASH_REDIS_REST_URL: '', UPSTASH_REDIS_REST_TOKEN: '', NODE_ENV: 'test', VERCEL: '',
   };
   const previous = Object.fromEntries(Object.keys(env).map((key) => [key, process.env[key]]));

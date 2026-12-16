@@ -5,11 +5,11 @@ import { userFromName } from '../public/identity.js';
 import { paymentKey } from '../public/payments.js';
 import { boardDay } from './board.js';
 
-const redisKey = 'basti-eats:requests:v1';
+export const redisKey = 'basti-eats:requests:v1';
 const paymentsKey = 'basti-eats:payments:v1';
 
-function redisStore(url, token) {
-  async function command(...args) {
+export function redisCommand(url, token) {
+  return async function command(...args) {
     const response = await fetch(url, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -19,8 +19,11 @@ function redisStore(url, token) {
     const { result, error } = await response.json();
     if (!response.ok || error) throw new Error(`Redis command ${args[0]} failed (${response.status})`);
     return result;
-  }
+  };
+}
 
+function redisStore(url, token) {
+  const command = redisCommand(url, token);
   return {
     async list() {
       return (await command('HVALS', redisKey)).map((item) => JSON.parse(item));
@@ -66,52 +69,51 @@ function demoRequests() {
   }));
 }
 
-function localStore(file) {
-  function write(data) {
+function localRecords(file, initialRecords) {
+  function write(records) {
     mkdirSync(dirname(file), { recursive: true });
     const temporaryFile = `${file}.${process.pid}.tmp`;
-    writeFileSync(temporaryFile, JSON.stringify(data, null, 2));
+    writeFileSync(temporaryFile, JSON.stringify(records, null, 2) + '\n', { mode: 0o600 });
     renameSync(temporaryFile, file);
   }
 
   function read() {
     try {
-      const data = JSON.parse(readFileSync(file, 'utf8'));
-      return Array.isArray(data) ? { requests: data, payments: [] } : data;
+      const records = JSON.parse(readFileSync(file, 'utf8'));
+      if (!Array.isArray(records)) throw new Error(`Expected an array in ${file}. See docs/data-formats.md.`);
+      return records;
     } catch (error) {
       if (error.code !== 'ENOENT') throw error;
-      const data = { requests: demoRequests(), payments: [] };
-      write(data);
-      return data;
+      const records = initialRecords();
+      write(records);
+      return records;
     }
   }
 
+  return { read, write };
+}
+
+function localStore(requestFile, paymentFile) {
+  if (requestFile === paymentFile) throw new Error('Orders and payments require different files.');
+  const requests = localRecords(requestFile, demoRequests);
+  const payments = localRecords(paymentFile, () => []);
+
   return {
-    list() {
-      return read().requests;
-    },
-    listPayments() {
-      return read().payments;
-    },
+    list: requests.read,
+    listPayments: payments.read,
     get(id) {
-      return read().requests.find((item) => item.id === id);
+      return requests.read().find((item) => item.id === id);
     },
     add(item) {
-      const data = read();
-      data.requests.push(item);
-      write(data);
+      requests.write([...requests.read(), item]);
     },
     remove(id) {
-      const data = read();
-      data.requests = data.requests.filter((item) => item.id !== id);
-      write(data);
+      requests.write(requests.read().filter((item) => item.id !== id));
     },
     pay(payment) {
-      const data = read();
       const key = paymentKey(payment);
-      data.payments = data.payments.filter((item) => paymentKey(item) !== key);
-      data.payments.push(payment);
-      write(data);
+      const others = payments.read().filter((item) => paymentKey(item) !== key);
+      payments.write([...others, payment]);
     },
   };
 }
@@ -120,7 +122,7 @@ export function getStore() {
   const {
     KV_REST_API_URL, KV_REST_API_TOKEN,
     UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN,
-    VERCEL, NODE_ENV, BOARD_DATA_FILE,
+    VERCEL, NODE_ENV, BOARD_DATA_FILE, PAYMENTS_DATA_FILE,
   } = process.env;
 
   if (KV_REST_API_URL && KV_REST_API_TOKEN) return redisStore(KV_REST_API_URL, KV_REST_API_TOKEN);
@@ -130,5 +132,7 @@ export function getStore() {
   if (KV_REST_API_URL || KV_REST_API_TOKEN || UPSTASH_REDIS_REST_URL || UPSTASH_REDIS_REST_TOKEN || VERCEL || NODE_ENV === 'production') {
     throw new Error('Configure KV_REST_API_URL and KV_REST_API_TOKEN, or UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN.');
   }
-  return localStore(resolve(BOARD_DATA_FILE || '.data/requests.json'));
+  const requestFile = resolve(BOARD_DATA_FILE || '.data/requests.json');
+  const paymentFile = PAYMENTS_DATA_FILE ? resolve(PAYMENTS_DATA_FILE) : resolve(dirname(requestFile), 'payments.json');
+  return localStore(requestFile, paymentFile);
 }
