@@ -49,7 +49,9 @@ node scripts/migrate-menu-ids.js
 node scripts/migrate-menu-ids.js --apply
 ```
 
-For Upstash, deploy the updated app first so new orders use permanent IDs. Use the same REST credentials as the app in the ignored `.env` file. Check the hostname and order IDs in the preview before applying.
+For Upstash, deploy the updated app first so new orders use permanent IDs. On the first load of this version, each browser clears saved order text, dish selections and modifications for all users on that site. It records `basti-eats:storage-version` as `1` so later drafts survive reloads. Names, themes and payment preferences stay intact. Reload any tabs still running the previous app.
+
+Use the same REST credentials as the app in the ignored `.env` file. Check the hostname and order IDs in the preview before applying.
 
 ```sh
 node --env-file=.env scripts/migrate-menu-ids.js --upstash

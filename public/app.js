@@ -1,3 +1,4 @@
+import { menuDraftKey, migrateBrowserStorage, modificationDraftKey, requestDraftKey } from './browser-storage.js';
 import { createCatalog } from './catalog.js';
 import { maxNameLength, userFromName } from './identity.js';
 import { celebrateRequest } from './ingredient-confetti.js';
@@ -33,9 +34,12 @@ const todayDate = new Intl.DateTimeFormat('de-DE', { weekday: 'long', month: 'lo
 const svgNamespace = 'http://www.w3.org/2000/svg';
 const avatarColors = ['peach', 'lilac', 'sage', 'yellow'];
 const userStorageKey = 'basti-eats:user-name';
-const requestDraftKey = 'basti-eats:request-draft:';
-const modificationDraftKey = 'basti-eats:modification-draft:';
-const menuDraftKey = 'basti-eats:menu-draft:';
+
+try {
+  migrateBrowserStorage(localStorage);
+} catch {
+  // Storage may be blocked. Retry on the next page load.
+}
 
 let currentUser = readStoredUser();
 let board;
