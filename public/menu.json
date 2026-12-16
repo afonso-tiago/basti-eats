@@ -1082,7 +1082,8 @@
   },
   {
     "restaurantId": "pizzeria-memo",
-    "name": "Drehspieß Tasche",
+    "name": "Döner Sandwich",
+    "originalName": "Drehspieß Tasche",
     "menuNumber": "130",
     "description": "Kalbfleisch in der Tasche, dazu Tzatziki und Salat.",
     "price": 7,
@@ -1097,7 +1098,8 @@
   },
   {
     "restaurantId": "pizzeria-memo",
-    "name": "Drehspieß Rolle",
+    "name": "Döner Dürüm",
+    "originalName": "Drehspieß Rolle",
     "menuNumber": "132",
     "description": "Gerollt mit Kalbfleisch, Tzatziki und Salat.",
     "price": 8,

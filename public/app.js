@@ -182,6 +182,7 @@ function showInfo(title, fields) {
 function showMenuInfo(item) {
   const cents = menuPrice({ menuItem: item });
   showInfo(item.name, [
+    ...(item.originalName ? [['Name auf der Speisekarte', item.originalName]] : []),
     ['Preis', cents === null ? 'Nicht angegeben' : textElement('span', 'catalog-price', formatEuros(cents))],
     ['Beschreibung', item.description || 'Keine Beschreibung hinterlegt.'],
     ['Restaurant', item.restaurantName],

@@ -16,8 +16,8 @@ test('menu search ranks names and aliases ahead of ingredients and handles typos
   for (const [query, expected] of [
     ['pizza magherita', 'Pizza Margherita'],
     ['bolgonese', 'Spaghetti Bolognese'],
-    ['dueruem', 'Drehspieß Rolle'],
-    ['dönner', 'Drehspieß Tasche'],
+    ['dueruem', 'Döner Dürüm'],
+    ['dönner', 'Döner Sandwich'],
     ['thunfischpizza', 'Pizza Kansas'],
     ['garnelen curry', 'Tagliatelle della Chef'],
     ['cola light 0,5', 'Coca Cola Light 0,5l'],
@@ -31,6 +31,21 @@ test('menu search ranks names and aliases ahead of ingredients and handles typos
   const [cola] = search('fritz-kola', []);
   assert.equal(cola.item.restaurantName, 'Pizzeria Memo');
   assert.equal(cola.item.priceCents, 325);
+});
+
+test('renamed dishes keep their original menu identity and are searchable by either name', () => {
+  for (const [name, originalName, number] of [
+    ['Döner Dürüm', 'Drehspieß Rolle', '132'],
+    ['Döner Sandwich', 'Drehspieß Tasche', '130'],
+  ]) {
+    const previous = [{ text: originalName, createdAt: '2026-12-10' }];
+    for (const query of [name, originalName, number]) {
+      const [result] = search(query, previous);
+      assert.equal(result.text, name);
+      assert.equal(result.item.originalName, originalName);
+      assert.equal(result.item.id, JSON.stringify(['pizzeria-memo', number, originalName]));
+    }
+  }
 });
 
 test('earlier custom orders are still searchable without duplicating menu entries', () => {
