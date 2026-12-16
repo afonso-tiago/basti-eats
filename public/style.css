@@ -568,6 +568,17 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
 .payment-cancel:not(:disabled):hover { border-color: var(--accent); }
 .payment-editor-actions .add-button { min-height: 44px; padding-inline: 10px; }
 
+@media (pointer: coarse) {
+  .payment-dialog {
+    top: var(--viewport-top, 0px);
+    bottom: calc(100% - var(--viewport-top, 0px) - var(--viewport-height, 100%));
+    max-height: calc(var(--viewport-height, 100%) - 16px);
+    overscroll-behavior: contain;
+  }
+  .payment-dialog.compact .payment-editor { gap: 6px; padding-block: 12px; }
+  .payment-dialog.compact .payment-editor .payment-editor-actions { margin-top: 0; }
+}
+
 @media (max-width: 760px) {
   .content { padding-block: 20px 45px; }
   .requests { margin-top: 27px; }

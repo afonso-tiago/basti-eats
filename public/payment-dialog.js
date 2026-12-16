@@ -21,6 +21,19 @@ export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }
   const transferLabel = find('#payment-transfer-label');
   const openLink = find('#open-payment-link');
 
+  const touch = window.matchMedia('(pointer: coarse)');
+  const viewport = window.visualViewport;
+
+  function positionDialog() {
+    dialog.classList.toggle('compact', viewport.height < 460);
+    dialog.style.setProperty('--viewport-top', `${viewport.offsetTop}px`);
+    dialog.style.setProperty('--viewport-height', `${viewport.height}px`);
+    // On short screens keep the amount and actions together above the keyboard.
+    if (document.activeElement === input) {
+      dialog.scrollTop = Math.min(form.querySelector('.amount-entry').offsetTop, dialog.scrollHeight - dialog.clientHeight);
+    }
+  }
+
   let session;
   let busy = false;
   let backdropPress = false;
@@ -107,6 +120,8 @@ export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
+    viewport?.removeEventListener('resize', positionDialog);
+    viewport?.removeEventListener('scroll', positionDialog);
     const previous = session;
     session = null;
     previous?.onClose();
@@ -124,7 +139,14 @@ export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }
       selectKind(kind);
       setBusy(false);
       dialog.showModal();
-      input.select();
+      dialog.scrollTop = 0;
+      if (!touch.matches) {
+        input.select();
+      } else if (viewport) {
+        positionDialog();
+        viewport.addEventListener('resize', positionDialog);
+        viewport.addEventListener('scroll', positionDialog);
+      }
     },
     refreshTransfer,
     isOpen: () => dialog.open,
