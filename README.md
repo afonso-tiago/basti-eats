@@ -18,7 +18,7 @@ Basti Eats can be installed from a supported browser over HTTPS or localhost. Af
 
 ## Editing the data
 
-See [JSON file formats](docs/data-formats.md) for field definitions and examples for the [menu](docs/data-formats.md#menu), [restaurants](docs/data-formats.md#restaurants) and [payment links](docs/data-formats.md#payment-links). All three files are public. Only add payment links with the person's consent. Menu orders keep the price listed when they were added. See [Migrating old menu IDs](docs/data-formats.md#migrating-old-menu-ids) for local and Upstash commands.
+See [JSON file formats](docs/data-formats.md) for field definitions and examples for the [menu](docs/data-formats.md#menu), [restaurants](docs/data-formats.md#restaurants) and [payment links](docs/data-formats.md#payment-links). All three files are public. Only add payment links with the person's consent. Menu orders keep the price listed when they were added.
 
 ## Run locally
 

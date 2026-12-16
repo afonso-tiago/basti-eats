@@ -121,8 +121,8 @@ function setSelectedDish(id, extras = '') {
 
 function reconcileDraft() {
   if (!menuCatalog || !selectedMenuItemId) return;
-  const item = menuCatalog.byId.get(menuCatalog.resolveId(selectedMenuItemId));
-  if (item?.name === input.value && item.id === selectedMenuItemId) return;
+  const item = menuCatalog.byId.get(selectedMenuItemId);
+  if (item?.name === input.value) return;
   if (item) {
     input.value = item.name;
     setSelectedDish(item.id, modification.value);

@@ -48,16 +48,16 @@ test('menu search ranks names and aliases ahead of ingredients and handles typos
 });
 
 test('renamed dishes keep their original menu identity and are searchable by either name', () => {
-  for (const [name, originalName, number] of [
-    ['Döner Dürüm', 'Drehspieß Rolle', '132'],
-    ['Döner Sandwich', 'Drehspieß Tasche', '130'],
+  for (const [name, originalName, number, id] of [
+    ['Döner Dürüm', 'Drehspieß Rolle', '132', 'pizzeria-memo-doener-dueruem'],
+    ['Döner Sandwich', 'Drehspieß Tasche', '130', 'pizzeria-memo-doener-sandwich'],
   ]) {
     const previous = [{ text: originalName, createdAt: '2026-12-10' }];
     for (const query of [name, originalName, number]) {
       const [result] = search(query, previous);
       assert.equal(result.text, name);
       assert.equal(result.item.originalName, originalName);
-      assert.equal(result.item.id, catalog.resolveId(JSON.stringify(['pizzeria-memo', number, originalName])));
+      assert.equal(result.item.id, id);
     }
   }
 });

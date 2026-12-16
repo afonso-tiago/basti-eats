@@ -16,9 +16,7 @@ function json(data, status = 200, headers) {
 
 function present(item) {
   const userName = item.userName ?? item.userId.replace(/^./u, (character) => character.toUpperCase());
-  const result = { ...item, userName, day: boardDay(new Date(item.createdAt)) };
-  if (item.menuItem) result.menuItem = { ...item.menuItem, id: catalog.resolveId(item.menuItem.id) };
-  return result;
+  return { ...item, userName, day: boardDay(new Date(item.createdAt)) };
 }
 
 export async function handleBoard(request) {
@@ -67,7 +65,7 @@ export async function handleBoard(request) {
         if (modification) item.modification = modification;
       }
       if (body.menuItemId !== undefined) {
-        const selected = catalog.byId.get(catalog.resolveId(body.menuItemId));
+        const selected = catalog.byId.get(body.menuItemId);
         if (!selected || selected.name !== text) {
           return json({ error: 'Wähle den Menüeintrag erneut aus oder gib eine eigene Bestellung ein.' }, 400);
         }

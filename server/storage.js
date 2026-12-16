@@ -5,11 +5,11 @@ import { userFromName } from '../public/identity.js';
 import { paymentKey } from '../public/payments.js';
 import { boardDay } from './board.js';
 
-export const redisKey = 'basti-eats:requests:v1';
+const redisKey = 'basti-eats:requests:v1';
 const paymentsKey = 'basti-eats:payments:v1';
 
-export function redisCommand(url, token) {
-  return async function command(...args) {
+function redisStore(url, token) {
+  async function command(...args) {
     const response = await fetch(url, {
       method: 'POST',
       headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
@@ -19,11 +19,8 @@ export function redisCommand(url, token) {
     const { result, error } = await response.json();
     if (!response.ok || error) throw new Error(`Redis command ${args[0]} failed (${response.status})`);
     return result;
-  };
-}
+  }
 
-function redisStore(url, token) {
-  const command = redisCommand(url, token);
   return {
     async list() {
       return (await command('HVALS', redisKey)).map((item) => JSON.parse(item));

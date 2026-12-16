@@ -38,47 +38,6 @@ Edit the three data files in [public/](../public/) to change what everyone sees.
 
 Keep the ID unchanged when editing a dish, including when its name, number or price changes. Give a replacement dish a new ID. Never reuse a retired ID. Orders store the name in `text` and the remaining order details in a `menuItem` snapshot. The board uses the ID for grouping and retains the details and price from the time of ordering.
 
-### Migrating old menu IDs
-
-The app recognizes earlier IDs encoded as JSON arrays in saved drafts and orders. Run the migration before changing the old menu numbers or restaurant dish names. It matches the old tuple exactly and stops before writing if a tuple is unknown or ambiguous. Only `menuItem.id` changes. It skips free-text orders and leaves payments untouched.
-
-From the repository root, stop the local server and preview the local migration. The default file is `.data/requests.json`. Use `--file PATH` for another copy.
-
-```sh
-node scripts/migrate-menu-ids.js
-node scripts/migrate-menu-ids.js --apply
-```
-
-For Upstash, deploy the updated app first so new orders use permanent IDs. On the first load of this version, each browser clears saved order text, dish selections and modifications for all users on that site. It records `basti-eats:storage-version` as `1` so later drafts survive reloads. Names, themes and payment preferences stay intact. Reload any tabs still running the previous app.
-
-Use the same REST credentials as the app in the ignored `.env` file. Check the hostname and order IDs in the preview before applying.
-
-```sh
-node --env-file=.env scripts/migrate-menu-ids.js --upstash
-node --env-file=.env scripts/migrate-menu-ids.js --upstash --apply
-node --env-file=.env scripts/migrate-menu-ids.js --upstash
-```
-
-Without `--apply` the script only previews changes. Each apply that has changes backs up the original orders in `.data/backups/`. Keep these files private. Redis checks all affected records for concurrent edits before writing. Run the preview again to verify zero pending changes.
-
-### Mapping reviewed free-text orders
-
-Add `--mapping .data/order-mapping.json` to the migration commands above to also convert specific free-text orders. Keep this file private. The file is an array of rules like this one.
-
-```json
-[
-  {
-    "text": "Falafel ohne scharf",
-    "menuItemId": "pizzeria-memo-falafel-dueruem",
-    "priceCents": 800,
-    "modification": "nicht scharf",
-    "orderIds": ["example-order-id"]
-  }
-]
-```
-
-Each rule lists the exact original text, target dish ID, expected menu price, optional modification and reviewed order IDs. The migration stores the current dish name and snapshot. Orders with the same wording outside the listed IDs stay unchanged. Missing orders, changed text or price mismatches stop the migration before writing. Already converted orders are skipped.
-
 ## Restaurants
 
 [public/restaurants.json](../public/restaurants.json) contains an array of restaurants. Add a restaurant here before referencing it in the menu.
@@ -149,8 +108,6 @@ Each request has a unique ID, a normalized user ID, a display name, order text, 
 Each payment has a `day` in `YYYY-MM-DD` format, a `userId`, a `kind` of `paid`, `receive` or `open`, and `amountCents` as an integer or `null` for open payments. There is one record per person per day.
 
 Set `BOARD_DATA_FILE` to change the requests path. The default payments file is `payments.json` in the same directory. Set `PAYMENTS_DATA_FILE` to override it. The server seeds a missing requests file with demo orders and a missing payments file with an empty array. Use `[]` to start either file empty.
-
-To migrate an older combined file, keep a backup and save its `requests` and `payments` arrays separately in the files above. Omit the enclosing object. Restart the server after changing file paths.
 
 ## Project configuration
 

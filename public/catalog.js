@@ -4,7 +4,6 @@ export function createCatalog(menu, restaurants) {
   const restaurantsById = new Map(restaurants.map((restaurant) => [restaurant.id, restaurant]));
   const items = [];
   const byId = new Map();
-  const legacyIds = new Map();
   for (const { id, restaurantId, name, originalName, menuNumber, description, priceCents, searchAliases = [] } of menu) {
     const restaurant = restaurantsById.get(restaurantId);
     if (!restaurant) continue;
@@ -18,11 +17,7 @@ export function createCatalog(menu, restaurants) {
     };
     items.push(item);
     byId.set(id, item);
-    // Old orders and browser drafts used a serialized tuple. Never guess on a collision.
-    const legacy = JSON.stringify([restaurantId, menuNumber, originalName ?? name]);
-    legacyIds.set(legacy, legacyIds.has(legacy) ? null : id);
   }
-  const resolveId = (id) => legacyIds.get(id) ?? id;
   const byName = new Map();
   for (const item of items) {
     for (const name of [item.name, item.originalName]) {
@@ -32,7 +27,7 @@ export function createCatalog(menu, restaurants) {
       byName.set(key, byName.has(key) ? null : item);
     }
   }
-  return { items, byId, byName, restaurantsById, resolveId };
+  return { items, byId, byName, restaurantsById };
 }
 
 export function menuSnapshot({ name, searchAliases, ...snapshot }) {
