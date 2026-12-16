@@ -1,5 +1,6 @@
 :root {
   color-scheme: light;
+  -webkit-tap-highlight-color: transparent;
   --ink: #29251f;
   --muted: #6e655c;
   --paper: #faf8f3;
@@ -349,7 +350,6 @@ h1 { font: 700 clamp(2.45rem, 5vw, 4.1rem)/1.03 var(--heading); letter-spacing: 
   overflow-wrap: anywhere;
   cursor: pointer;
   font-size: .91rem;
-  -webkit-tap-highlight-color: transparent;
 }
 .suggestions li[aria-selected='true']:not([data-info-active]) { outline: 2px solid var(--accent); outline-offset: -2px; }
 .suggestion-choice { min-width: 0; padding: 11px 10px; }
@@ -545,7 +545,6 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
   gap: 4px;
   text-align: inherit;
   overflow-wrap: anywhere;
-  -webkit-tap-highlight-color: transparent;
 }
 .restaurant-info-button:hover { color: var(--accent-text); }
 .restaurant-info-button .icon { width: 16px; height: 16px; }
