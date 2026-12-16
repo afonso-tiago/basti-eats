@@ -80,7 +80,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; }
-h1, h2, h3, p { margin: 0; }
+h1, h2, h3, h4, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 button, input { font: inherit; }
 button { cursor: pointer; }
@@ -385,34 +385,13 @@ h1 { font: 700 clamp(2.45rem, 5vw, 4.1rem)/1.03 var(--heading); letter-spacing: 
 .remove-request:hover { background: var(--tint); }
 .remove-request[aria-disabled='true'] { opacity: .65; cursor: default; }
 .requests { margin-top: 32px; }
+.requests:has(> #today-heading[hidden]) { margin-top: 12px; }
 .section-heading, .day-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
 .day-heading h3 { font: 700 1.42rem/1.17 var(--heading); letter-spacing: -.03em; }
 .request-count { flex: none; border-radius: 100px; padding: 5px 10px; background: var(--count-bg); color: var(--count-text); font-size: .76rem; font-weight: 650; }
-.request-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
-.request-tabs button {
-  min-height: 44px;
-  padding: 7px 14px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--muted);
-  font-size: .88rem;
-  font-weight: 650;
-}
-.request-tabs button:hover { background: var(--surface-hover); color: var(--ink); }
-.request-tabs button[aria-selected='true'] { background: var(--tint); border-color: var(--tint-border); color: var(--accent-text); }
-.payment-total {
-  display: flex;
-  justify-content: flex-end;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 9px;
-  margin: 7px 3px 0;
-  color: var(--muted);
-  font-size: .76rem;
-}
-.payment-total-amounts { color: var(--ink); font-size: .88rem; font-variant-numeric: tabular-nums; }
-.group-list, .empty-state { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
+.payment-total { flex-wrap: wrap; gap: 2px 8px; padding-block: 5px; }
+.payment-total-amounts { font-weight: 650; font-variant-numeric: tabular-nums; }
+.group-list, .restaurant-order-group, .day-payments, .empty-state { border: 1px solid var(--line); border-radius: 15px; background: var(--surface); }
 .request-list, .group-list, .group-people { margin: 0; padding: 0; list-style: none; }
 .request-group + .request-group { border-top: 1px solid var(--line); }
 .group-summary { display: flex; align-items: center; }
@@ -499,17 +478,28 @@ button.payment-badge.open:not([aria-disabled='true']):hover { background: var(--
 button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
 .day-group + .day-group { margin-top: 25px; }
 .restaurant-order-group + .restaurant-order-group { margin-top: 16px; }
-.restaurant-order-heading { margin: 0 0 4px; padding-inline: 3px; font-size: .91rem; font-weight: 700; }
+.restaurant-order-group > .group-list, .day-payments > .group-list { border: 0; background: transparent; }
+.restaurant-order-heading, .payment-total {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 33px;
+  padding-inline: 12px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .74rem;
+  font-weight: 500;
+  text-align: end;
+}
 .restaurant-info-button {
-  justify-content: flex-start;
-  gap: 7px;
-  padding-inline: 3px;
-  color: var(--ink);
-  text-align: start;
-  font-weight: inherit;
+  min-height: 32px;
+  gap: 4px;
+  text-align: inherit;
+  overflow-wrap: anywhere;
   -webkit-tap-highlight-color: transparent;
 }
-.restaurant-info-button .icon { color: var(--muted); }
+.restaurant-info-button:hover { color: var(--accent-text); }
+.restaurant-info-button .icon { width: 16px; height: 16px; }
 .empty-state { padding: 28px 18px; color: var(--muted); text-align: center; line-height: 1.5; font-size: .95rem; }
 .retry-button { display: inline-block; margin-left: 9px; padding: 4px 7px; border: 0; background: none; color: var(--accent-text); font-size: inherit; font-weight: 700; text-decoration: underline; }
 .notice { margin-top: 13px; color: var(--accent-text); font-size: .9rem; }
@@ -538,7 +528,7 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
 .payment-description { display: grid; color: var(--muted); font-size: .83rem; line-height: 1.4; overflow-wrap: anywhere; }
 .payment-description > span { grid-area: 1 / 1; }
 .payment-description > span[aria-hidden='true'] { visibility: hidden; }
-.payment-modes {
+.request-tabs, .payment-modes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 4px;
@@ -549,23 +539,32 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
   border-radius: 10px;
   background: var(--paper);
 }
+.request-tabs { margin-bottom: 12px; }
 .payment-modes label { position: relative; }
 .payment-modes input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.payment-modes span {
+.request-tabs button, .payment-modes span {
   display: grid;
   place-items: center;
   min-height: 42px;
   padding: 3px;
   border: 1px solid transparent;
   border-radius: 7px;
+  background: transparent;
   color: var(--muted);
   font-size: .81rem;
   font-weight: 700;
   text-align: center;
   cursor: pointer;
 }
-.payment-modes input:checked + span { background: var(--surface); border-color: var(--tint-border); color: var(--accent-text); }
-.payment-modes input:focus-visible + span { outline: 2px solid var(--accent); }
+.request-tabs button[aria-selected='true'], .payment-modes input:checked + span {
+  background: var(--surface);
+  border-color: var(--tint-border);
+  color: var(--accent-text);
+}
+.request-tabs button:focus-visible, .payment-modes input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
 .amount-entry { display: grid; gap: 5px; }
 .amount-entry label { font-size: .83rem; font-weight: 650; }
 .amount-text-entry { position: relative; }
@@ -645,6 +644,7 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
   .group-toggle { gap: 8px; padding-inline: 10px; }
   .payment-group-label { gap: 8px; padding-inline-start: 10px; }
   .group-details { margin-inline: 10px; }
+  .restaurant-order-heading, .payment-total { padding-inline: 10px; }
   .avatar { width: 33px; height: 33px; border-radius: 8px; }
   .request-text { font-size: .88rem; }
   .request-byline { font-size: .73rem; }

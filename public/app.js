@@ -91,7 +91,7 @@ async function loadMenu() {
     search = createRequestSearch(catalog);
     restaurantsById = catalog.restaurantsById;
     menuLoaded = true;
-    if (board && currentUser && !historyView() && requestView === 'requests') renderView();
+    if (board && currentUser && requestView === 'requests') renderView();
     suggestions.refresh();
   } catch {
     // The composer and previous requests still work without the catalog.
@@ -488,7 +488,7 @@ function orderGroups(items) {
   return list;
 }
 
-function restaurantOrderGroups(items) {
+function restaurantOrderGroups(items, history) {
   const content = document.createDocumentFragment();
   const restaurants = [...groupBy(items, (item) => item.menuItem?.restaurantId ?? null)]
     .map(([id, requests]) => ({
@@ -501,17 +501,17 @@ function restaurantOrderGroups(items) {
     || alphabetical.compare(a.restaurant?.name ?? '', b.restaurant?.name ?? ''));
   for (const { id, requests, restaurant } of restaurants) {
     const section = textElement('section', 'restaurant-order-group', '');
-    const heading = textElement('h3', 'restaurant-order-heading', '');
+    const heading = textElement(history ? 'h4' : 'h3', 'restaurant-order-heading', '');
     if (restaurant) {
       const button = infoButton(`Kontakt zu ${restaurant.name}`, () => showRestaurantInfo(restaurant), restaurant.name);
-      button.dataset.restaurantInfo = id;
+      button.dataset.restaurantInfo = `${requests[0].day}:${id}`;
       heading.append(button);
     } else {
       heading.textContent = 'Ohne Restaurant';
     }
     heading.id = `restaurant-heading-${nextDisclosureId++}`;
     section.setAttribute('aria-labelledby', heading.id);
-    section.append(heading, orderGroups(requests));
+    section.append(orderGroups(requests), heading);
     content.append(section);
   }
   return content;
@@ -560,7 +560,7 @@ function renderRequests(items, history) {
   const activePanel = byId(`${requestView}-panel`);
   const savedPayments = new Map((board.payments ?? []).map((payment) => [paymentKey(payment), payment]));
   const renderGroups = requestView === 'payments' ? (requests) => paymentGroups(requests, savedPayments)
-    : history ? orderGroups : restaurantOrderGroups;
+    : (requests) => restaurantOrderGroups(requests, history);
   for (const panel of panels) {
     panel.hidden = panel !== activePanel;
     panel.replaceChildren();

@@ -1,6 +1,6 @@
 # Basti Eats
 
-A small shared board for team food requests. Your own requests for today appear below the add field and in the shared list. Today and History both offer Requests and Payments tabs. Requests groups matching items alphabetically and shows their quantities. Today also groups them by restaurant. Click the restaurant name for its phone number and address. Payments sorts participants by name and shows each person's amount. Click a row to see its orders.
+A small shared board for team food requests. Your own requests for today appear below the add field and in the shared list. Today and History both offer Requests and Payments tabs. Requests groups matching items alphabetically and shows their quantities. Both views group each day’s orders by restaurant. Click the restaurant name for its phone number and address. Payments sorts participants by name and shows each person's amount. Click a row to see its orders.
 
 In **Zahlungen**, click the button in your row. Choose **Bezahlt** to record how much you paid, or **Geld anfordern** if you fronted the group order and want to show how much others should repay you. The editable suggestion uses your known menu prices for **Bezahlt**. For **Geld anfordern**, it uses the day’s known menu prices minus amounts other people have already requested for that day. A previously saved amount takes precedence in its own mode. Multiple people can front an order. The board shows their names and requested amounts without calculating how to split transfers.
 
