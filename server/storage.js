@@ -8,6 +8,16 @@ import { boardDay } from './board.js';
 const redisKey = 'basti-eats:requests:v1';
 const paymentsKey = 'basti-eats:payments:v1';
 
+// Check both statuses and write together, even if two people confirm simultaneously.
+const confirmReceiptScript = `
+  local receiver = redis.call('HGET', KEYS[1], ARGV[1])
+  if not receiver or cjson.decode(receiver).kind ~= 'receive' then return 'noRequest' end
+  local payer = redis.call('HGET', KEYS[1], ARGV[2])
+  if payer and cjson.decode(payer).kind ~= 'open' then return 'closed' end
+  redis.call('HSET', KEYS[1], ARGV[2], ARGV[3])
+  return 'saved'
+`;
+
 function redisStore(url, token) {
   async function command(...args) {
     const response = await fetch(url, {
@@ -40,6 +50,10 @@ function redisStore(url, token) {
     },
     async pay(payment) {
       await command('HSET', paymentsKey, paymentKey(payment), JSON.stringify(payment));
+    },
+    confirmReceipt(userId, payment) {
+      return command('EVAL', confirmReceiptScript, 1, paymentsKey,
+        paymentKey({ day: payment.day, userId }), paymentKey(payment), JSON.stringify(payment));
     },
   };
 }
@@ -111,6 +125,13 @@ function localStore(requestFile, paymentFile) {
       const key = paymentKey(payment);
       const others = payments.read().filter((item) => paymentKey(item) !== key);
       payments.write([...others, payment]);
+    },
+    confirmReceipt(userId, payment) {
+      const entries = payments.read().filter(entry => entry.day === payment.day);
+      if (!entries.some(entry => entry.userId === userId && entry.kind === 'receive')) return 'noRequest';
+      if (entries.some(entry => entry.userId === payment.userId && entry.kind !== 'open')) return 'closed';
+      this.pay(payment);
+      return 'saved';
     },
   };
 }

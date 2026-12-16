@@ -644,8 +644,10 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
   cursor: pointer;
 }
 .payment-transfer-option input { flex: none; width: 18px; height: 18px; margin: 0; accent-color: var(--action-bg); }
-.payment-editor-actions { display: flex; justify-content: flex-end; align-items: center; gap: 6px; margin-top: 8px; }
-.payment-cancel {
+.payment-editor-actions { display: flex; justify-content: flex-end; align-items: stretch; gap: 6px; margin-top: 8px; }
+.receipt-hint { padding: 0 12px 10px; color: var(--muted); font-size: .74rem; line-height: 1.4; text-align: end; }
+.receipt-button { margin-top: 8px; }
+.payment-cancel, .receipt-button {
   min-height: 44px;
   padding: 5px 10px;
   border: 1px solid var(--line);
@@ -655,7 +657,8 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
   font-size: .79rem;
   font-weight: 650;
 }
-.payment-cancel:not(:disabled):hover { border-color: var(--accent); }
+.payment-cancel:not(:disabled):hover, .receipt-button:hover { border-color: var(--accent); }
+#payment-title { overflow-wrap: anywhere; }
 .payment-editor-actions .add-button { min-height: 44px; padding-inline: 10px; }
 
 @media (pointer: coarse) {
@@ -693,7 +696,7 @@ button[data-payment][aria-disabled='true'] { cursor: default; opacity: .65; }
   .suggestions { max-height: 180px; }
   .suggestions, .catalog-order { --catalog-price-width: 3rem; --catalog-gap: 6px; }
   .group-list { --row-gap: 8px; --row-padding: 10px; --avatar-size: 33px; }
-  .restaurant-order-heading, .payment-total { padding-inline: 10px; }
+  .restaurant-order-heading, .payment-total, .receipt-hint { padding-inline: 10px; }
   .avatar { border-radius: 8px; }
   .request-text { font-size: .88rem; }
   .request-byline { font-size: .73rem; }

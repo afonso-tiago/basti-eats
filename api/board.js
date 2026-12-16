@@ -93,7 +93,12 @@ export async function handleBoard(request) {
     }
 
     const { day, kind, amountCents, paymentLinkRecipientId } = body;
-    if (Object.hasOwn(body, 'userId') && body.userId !== currentUser.id) {
+    const confirming = body.confirmReceipt === true;
+    const { userId = currentUser.id } = body;
+    if (confirming && (userId === currentUser.id || kind !== 'paid' || paymentLinkRecipientId !== undefined)) {
+      return json({ error: 'Du kannst nur eine erhaltene Zahlung bestätigen.' }, 400);
+    }
+    if (!confirming && userId !== currentUser.id) {
       return json({ error: 'Du kannst nur deine eigene Zahlung ändern.' }, 403);
     }
     if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !['open', 'paid', 'receive'].includes(kind)) {
@@ -106,6 +111,14 @@ export async function handleBoard(request) {
     const items = await store.list();
     const participants = new Set(items.filter((item) => boardDay(new Date(item.createdAt)) === day).map((item) => item.userId));
     if (!participants.has(currentUser.id)) return json({ error: 'Du hast an diesem Tag keine Bestellungen.' }, 404);
+    const payment = { day, userId, kind, amountCents: kind === 'open' ? null : amountCents };
+    if (confirming) {
+      if (!participants.has(userId)) return json({ error: 'Keine Bestellung für diese Person an diesem Tag.' }, 404);
+      const result = await store.confirmReceipt(currentUser.id, payment);
+      if (result === 'noRequest') return json({ error: 'Du forderst für diesen Tag kein Geld mehr an.' }, 403);
+      if (result !== 'saved') return json({ error: 'Die Zahlung ist nicht mehr offen. Es wurde nichts geändert.' }, 409);
+      return json({ payment });
+    }
     let confirmedRecipientId;
     if (kind === 'paid' && typeof paymentLinkRecipientId === 'string') {
       const recipients = (await store.listPayments()).filter((entry) => entry.day === day && entry.kind === 'receive'
@@ -113,7 +126,6 @@ export async function handleBoard(request) {
       confirmedRecipientId = recipients.length === 1 && recipients[0].userId === paymentLinkRecipientId
         ? paymentLinkRecipientId : null;
     }
-    const payment = { day, userId: currentUser.id, kind, amountCents: kind === 'open' ? null : amountCents };
     await store.pay(payment);
     return json({ payment, confirmedRecipientId });
   } catch (error) {

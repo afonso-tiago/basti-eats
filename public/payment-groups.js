@@ -61,16 +61,31 @@ export function paymentGroups(items, { savedPayments, clock, userId, editPayment
   const recipients = entries.filter(({ payment }) => payment.kind === 'receive')
     .map(({ order, payment }) => ({ userId: order.userId, userName: order.userName, amountCents: payment.amountCents }));
   const section = textElement('div', 'day-payments', '');
+  const collecting = recipients.some(recipient => recipient.userId === userId);
   const list = textElement('ul', 'group-list', '');
   list.setAttribute('role', 'list');
   for (const entry of entries) {
     const { order, requests } = entry;
     const title = textElement('strong', 'request-text group-title', order.userName);
     const label = [requesterAvatar(order), title];
-    const details = requestList(requests, { clock });
-    const badge = paymentBadge(entry, userId, () => editPayment(entry, recipients, items));
+    const details = document.createDocumentFragment();
+    details.append(requestList(requests, { clock }));
+    const edit = () => editPayment(entry, recipients, items);
+    if (collecting && entry.payment.kind === 'open') {
+      const confirm = textElement('button', 'receipt-button', 'Zahlung bestätigen');
+      confirm.type = 'button';
+      confirm.dataset.payment = paymentKey(order);
+      confirm.setAttribute('aria-haspopup', 'dialog');
+      confirm.setAttribute('aria-label', `Zahlung bestätigen für ${order.userName} am ${formatDay(order.day)}`);
+      confirm.addEventListener('click', edit);
+      details.append(confirm);
+    }
+    const badge = paymentBadge(entry, userId, edit);
     list.append(requestGroup(`payments:${order.day}:${order.userId}`, label, details, badge));
   }
   section.append(list, paymentSummary(entries));
+  if (collecting && entries.some(entry => entry.payment.kind === 'open')) {
+    section.append(textElement('p', 'receipt-hint', 'Geld erhalten? Klappe eine offene Bestellung auf, um die Zahlung zu bestätigen.'));
+  }
   return section;
 }

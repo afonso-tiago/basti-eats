@@ -52,7 +52,7 @@ test('historical payments with unknown amounts stay paid and do not inflate tota
   ]), { paid: 1325, requested: 4000, withoutAmount: 1 });
 });
 
-test('board saves, edits and resets only the current participant’s payment', async (t) => {
+function paymentBoard(t) {
   const folder = mkdtempSync(join(tmpdir(), 'basti-eats-test-'));
   const file = join(folder, 'requests.json');
   const paymentsFile = join(folder, 'payments.json');
@@ -85,6 +85,11 @@ test('board saves, edits and resets only the current participant’s payment', a
   }
   const patch = (options = {}) => board('PATCH', { day, name: '  ALEX  ', kind: 'paid', amountCents: 1225, ...options });
 
+  return { file, paymentsFile, day, history, board, patch };
+}
+
+test('board saves, edits and resets the current participant’s payment', async (t) => {
+  const { file, paymentsFile, day, history, board, patch } = paymentBoard(t);
   assert.deepEqual((await board('GET')).data.payments, []);
   assert.equal((await patch({ userId: 'kim' })).status, 403);
   assert.equal((await patch({ name: 'Sam' })).status, 404);
@@ -129,4 +134,28 @@ test('board saves, edits and resets only the current participant’s payment', a
   assert.equal(final.payments.find((item) => item.userId === 'kim').amountCents, 1100);
   assert.equal(final.payments.find((item) => item.day === history).kind, 'paid');
   assert.equal(final.payments.find((item) => item.day === day && item.userId === 'alex').kind, 'open');
+});
+
+test('requesters can only confirm an open payment for another participant on the same day', async (t) => {
+  const { day, history, board, patch } = paymentBoard(t);
+  const confirm = (options = {}) => patch({ userId: 'kim', confirmReceipt: true, ...options });
+  assert.equal((await confirm()).status, 403);
+  await patch({ kind: 'receive' });
+  assert.equal((await patch({ userId: 'kim' })).status, 403);
+  assert.equal((await confirm({ userId: 'alex' })).status, 400);
+  assert.equal((await confirm({ userId: 'sam' })).status, 404);
+  assert.equal((await confirm({ paymentLinkRecipientId: 'alex' })).status, 400);
+  for (const kind of ['open', 'receive']) assert.equal((await confirm({ kind })).status, 400);
+  const saved = await confirm();
+  assert.deepEqual(saved.data, { payment: { day, userId: 'kim', kind: 'paid', amountCents: 1225 } });
+  assert.equal((await confirm({ amountCents: 300 })).status, 409);
+  assert.equal((await board('GET')).data.payments.find(p => p.userId === 'kim').amountCents, 1225);
+  await patch({ name: 'Kim', kind: 'receive' });
+  assert.equal((await confirm()).status, 409);
+  await patch({ name: 'Kim', kind: 'open' });
+  assert.equal((await confirm()).status, 200);
+  await patch({ kind: 'receive', day: history });
+  await patch({ kind: 'paid' });
+  await patch({ name: 'Kim', kind: 'open' });
+  assert.equal((await confirm()).status, 403);
 });

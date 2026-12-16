@@ -207,17 +207,21 @@ function paymentTransfer({ day, userId }) {
 }
 
 function editPayment({ order, payment, requests }, recipients, dayRequests) {
-  if (pending.has('payment') || paymentEditor.isOpen() || currentUser?.id !== order.userId) return;
+  if (pending.has('payment') || paymentEditor.isOpen() || !currentUser) return;
+  const confirming = currentUser.id !== order.userId;
+  if (confirming && (payment.kind !== 'open' || !recipients.some(r => r.userId === currentUser.id))) return;
   paymentEditor.open({
+    payer: confirming ? order : null,
     payment,
     ownRequests: requests,
     dayRequests,
     recipients: recipients.filter((recipient) => recipient.userId !== order.userId),
     getTransfer: () => paymentTransfer(order),
-    onSave: (kind, amountCents, transfer) => savePayment(order, kind, amountCents, transfer),
+    onSave: (kind, amountCents, transfer) => savePayment(order, kind, amountCents, transfer, confirming),
     onClose: () => {
       const trigger = groups.querySelector(`button[data-payment="${CSS.escape(paymentKey(order))}"]`);
-      (trigger ?? byId('payments-tab')).focus({ preventScroll: true });
+      const toggle = groups.querySelector(`button[data-group="${CSS.escape(`payments:${order.day}:${order.userId}`)}"]`);
+      (trigger ?? toggle ?? byId('payments-tab')).focus({ preventScroll: true });
     },
   });
 }
@@ -433,8 +437,10 @@ function removeRequest(item) {
   });
 }
 
-function savePayment({ day, userId }, kind, amountCents, transfer) {
-  if (currentUser?.id !== userId) throw new Error('Du kannst nur deine eigene Zahlung ändern.');
+function savePayment({ day, userId, userName }, kind, amountCents, transfer, confirming) {
+  if (confirming ? kind !== 'paid' || transfer : currentUser?.id !== userId) {
+    throw new Error('Diese Zahlung kann nicht geändert werden.');
+  }
   const href = kind === 'paid' && transfer ? paymentUrlForAmount(transfer.url, amountCents) : null;
   return change('payment', async () => {
     let tab;
@@ -449,13 +455,14 @@ function savePayment({ day, userId }, kind, amountCents, transfer) {
         }
       }
       const { payment, confirmedRecipientId } = await api('PATCH', {
-        day, userId, kind, amountCents, name: currentUser.name, paymentLinkRecipientId: href ? transfer.userId : undefined,
+        day, userId, kind, amountCents, name: currentUser.name, confirmReceipt: confirming,
+        paymentLinkRecipientId: href ? transfer.userId : undefined,
       });
       const key = paymentKey(payment);
       board.payments = (board.payments ?? []).filter((entry) => paymentKey(entry) !== key);
       board.payments.push(payment);
       renderView();
-      const saved = 'Deine Zahlung wurde gespeichert.';
+      const saved = confirming ? `Zahlung von ${userName} über ${formatEuros(amountCents)} bestätigt.` : 'Deine Zahlung wurde gespeichert.';
       if (!href || currentUser?.id !== userId) {
         announce(saved);
       } else if (confirmedRecipientId !== transfer.userId) {

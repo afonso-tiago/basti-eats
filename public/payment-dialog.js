@@ -1,3 +1,4 @@
+import { formatDay } from './board-ui.js';
 import { maxPaymentCents, parseEuros, paymentDrafts } from './payments.js';
 
 const invalidAmount = 'Gib einen Betrag zwischen 0,01 € und 9.999,99 € ein.';
@@ -7,6 +8,7 @@ export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }
   const find = (selector) => dialog.querySelector(selector);
   const form = find('form');
   const title = find('#payment-title');
+  const receipt = find('#payment-receipt');
   const paidExplanation = find('#payment-explanation-paid');
   const receiveExplanation = find('#payment-explanation-receive');
   const recipientHint = find('#payment-recipients');
@@ -49,7 +51,8 @@ export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }
     form.elements['payment-kind'].value = kind;
     input.value = session.drafts[kind] ?? '';
     clearError();
-    title.textContent = kind === 'receive' ? 'Geld anfordern' : 'Zahlung eintragen';
+    title.textContent = session.payer ? `Zahlung von ${session.payer.userName}`
+      : kind === 'receive' ? 'Geld anfordern' : 'Zahlung eintragen';
     paidExplanation.setAttribute('aria-hidden', String(kind !== 'paid'));
     receiveExplanation.setAttribute('aria-hidden', String(kind !== 'receive'));
     refreshTransfer();
@@ -57,7 +60,7 @@ export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }
 
   function refreshTransfer() {
     if (!session) return;
-    session.transfer = session.kind === 'paid' ? session.getTransfer() : null;
+    session.transfer = !session.payer && session.kind === 'paid' ? session.getTransfer() : null;
     transferOption.hidden = !session.transfer;
     if (session.transfer) {
       transferLabel.textContent = `Zahlungslink für ${session.transfer.userName} öffnen`;
@@ -67,11 +70,11 @@ export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }
 
   function setBusy(value) {
     busy = value;
-    modes.disabled = value;
+    modes.disabled = value || !!session.payer;
     input.readOnly = value;
     cancel.disabled = save.disabled = value;
     openLink.disabled = value;
-    save.textContent = value ? 'Speichert …' : 'Speichern';
+    save.textContent = value ? 'Speichert …' : session.payer ? 'Bestätigen' : 'Speichern';
   }
 
   async function submit(kind, amountCents) {
@@ -128,11 +131,16 @@ export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }
   });
 
   return {
-    open({ payment, ownRequests, dayRequests, recipients, getTransfer, onSave, onClose }) {
+    open({ payment, ownRequests, dayRequests, recipients, getTransfer, onSave, onClose, payer }) {
       const kind = payment.kind === 'receive' ? 'receive' : 'paid';
       const alreadyRequestedCents = recipients.reduce((total, { amountCents }) => total + (amountCents ?? 0), 0);
       const { paid, receive } = paymentDrafts(payment, ownRequests, dayRequests, alreadyRequestedCents);
-      session = { drafts: { paid: paid.amount, receive: receive.amount }, getTransfer, onSave, onClose };
+      session = { drafts: { paid: paid.amount, receive: receive.amount }, getTransfer, onSave, onClose, payer };
+      modes.hidden = paidExplanation.hidden = receiveExplanation.hidden = !!payer;
+      receipt.hidden = !payer;
+      receipt.textContent = payer
+        ? `Wie viel hast du für die Bestellung vom ${formatDay(payer.day)} erhalten?${paid.hasUnpricedItems ? subtotalNote : ''}`
+        : '';
       recipientHint.textContent = recipients.length ? ` Vorgestreckt von ${recipients.map(({ userName }) => userName).join(', ')}.` : '';
       paidSubtotalHint.textContent = paid.hasUnpricedItems ? subtotalNote : '';
       receiveSubtotalHint.textContent = receive.hasUnpricedItems ? subtotalNote : '';
@@ -140,9 +148,9 @@ export function setupPaymentDialog(dialog, { shouldOpenLink, setShouldOpenLink }
       setBusy(false);
       dialog.showModal();
       dialog.scrollTop = 0;
-      if (!touch.matches) {
+      if (!touch.matches && !payer) {
         input.select();
-      } else if (viewport) {
+      } else if (touch.matches && viewport) {
         positionDialog();
         viewport.addEventListener('resize', positionDialog);
         viewport.addEventListener('scroll', positionDialog);
