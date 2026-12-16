@@ -13,15 +13,6 @@ export function setupPaymentSettings() {
     }
   }
 
-  try {
-    // Remove private directories saved by the former password sync.
-    for (const key of Object.keys(localStorage)) {
-      if (key.startsWith('basti-eats:payment-links:')) localStorage.removeItem(key);
-    }
-  } catch {
-    // Browser storage is optional.
-  }
-
   window.addEventListener('storage', (event) => {
     if (userId && (event.key === null || event.key === preferencePrefix + userId)) loadPreference();
   });
