@@ -128,7 +128,18 @@ button:disabled { cursor: default; }
   padding-block: 7px;
 }
 @media (display-mode: standalone) {
-  .topbar-content { padding-top: 12px; }
+  /* WebKit samples the status bar color from a fixed edge taller than 10px.
+     Clipping to empty text keeps the strip invisible as the header scrolls away. */
+  .status-strip {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 11px;
+    z-index: 3;
+    pointer-events: none;
+    background-color: var(--surface);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
 }
 .topbar[hidden] + .content { margin-top: env(safe-area-inset-top, 0px); }
 .navigation { display: flex; flex: none; gap: 4px; }
@@ -452,8 +463,6 @@ h1 { font: 700 clamp(2.45rem, 5vw, 4.1rem)/1.03 var(--heading); letter-spacing: 
   font-size: .8rem;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
-}
-.group-toggle > .group-quantity {
   background: var(--count-bg);
   padding: 3px 8px;
   border-radius: 100px;
@@ -474,10 +483,8 @@ h1 { font: 700 clamp(2.45rem, 5vw, 4.1rem)/1.03 var(--heading); letter-spacing: 
   margin-inline-start: calc(var(--row-padding) + var(--avatar-size) / 2);
   padding-inline-start: calc(var(--avatar-size) / 2 + var(--row-gap) - 2px);
 }
-.group-people li { display: flex; justify-content: space-between; gap: 8px; overflow-wrap: anywhere; }
-.group-people li + li { margin-top: 5px; }
-.group-people .variant-group { flex-direction: column; gap: 1px; }
-.group-people .variant-group + .variant-group { margin-top: 10px; }
+.variant-group { display: flex; flex-direction: column; gap: 1px; overflow-wrap: anywhere; }
+.variant-group + .variant-group { margin-top: 10px; }
 .variant-group strong, .group-details .request-text { color: var(--ink); font-size: .84rem; font-weight: 500; }
 .group-details .request-modification { margin-top: 1px; }
 .group-details .request-row + .request-row { margin-top: 10px; }

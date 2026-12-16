@@ -65,21 +65,16 @@ function orderGroups(items) {
     for (const [variant, orders] of sortedVariants) {
       const byPerson = groupBy(orders, (item) => item.userId);
       const sortedPeople = [...byPerson.values()].sort((a, b) => alphabetical.compare(a[0].userName, b[0].userName));
+      const group = textElement('li', 'variant-group', '');
       if (customized) {
         const description = variant ? orders[0].modification : 'normal';
         const summary = `${orders.length}× ${description}`;
         title.append(textElement('span', 'variant', summary));
-        const group = textElement('li', 'variant-group', '');
-        const names = sortedPeople.map(rows => rows[0].userName + (rows.length > 1 ? ` ×${rows.length}` : ''));
-        group.append(textElement('strong', '', summary), textElement('span', '', names.join(', ')));
-        people.append(group);
-      } else {
-        for (const personOrders of sortedPeople) {
-          const person = textElement('li', '', personOrders[0].userName);
-          if (personOrders.length > 1) person.append(textElement('span', 'group-quantity', `×${personOrders.length}`));
-          people.append(person);
-        }
+        group.append(textElement('strong', '', summary));
       }
+      const names = sortedPeople.map(rows => rows[0].userName + (rows.length > 1 ? ` ×${rows.length}` : ''));
+      group.append(textElement('span', '', names.join(', ')));
+      people.append(group);
     }
     label.push(title);
     label.push(textElement('span', 'group-quantity', `×${requests.length}`));
