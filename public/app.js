@@ -1,14 +1,18 @@
-import { menuDraftKey, migrateBrowserStorage, modificationDraftKey, requestDraftKey } from './browser-storage.js';
+import { formatDay, groupBy, infoButton, resetGroups, textElement } from './board-ui.js';
+import { migrateBrowserStorage } from './browser-storage.js';
 import { createCatalog } from './catalog.js';
 import { maxNameLength, userFromName } from './identity.js';
 import { celebrateRequest } from './ingredient-confetti.js';
 import { setupPaymentDialog } from './payment-dialog.js';
+import { paymentGroups } from './payment-groups.js';
 import { normalizePaymentLinks, paymentLinkRecipient, paymentUrlForAmount } from './payment-links.js';
 import { setupPaymentSettings } from './payment-settings.js';
-import { formatEuros, menuPrice, orderPayment, paymentKey, paymentTotals } from './payments.js';
+import { formatEuros, menuPrice, paymentKey } from './payments.js';
+import { setupRequestDraft } from './request-drafts.js';
+import { requestList, restaurantOrderGroups } from './request-groups.js';
 import { createRequestSearch } from './request-search.js';
 import { setupRequestSuggestions } from './request-suggestions.js';
-import { maxRequestLength, requestTextKey } from './request-text.js';
+import { maxRequestLength } from './request-text.js';
 
 const byId = (id) => document.getElementById(id);
 const nameForm = byId('name-form');
@@ -16,9 +20,6 @@ const nameInput = byId('user-name');
 const logoutButton = byId('logout-button');
 const form = byId('request-form');
 const input = byId('request-text');
-const selectedDish = byId('selected-dish');
-const removeDish = byId('remove-dish');
-const modification = byId('modification');
 const addButton = byId('add-button');
 const ownList = byId('own-request-list');
 const groups = byId('request-groups');
@@ -28,11 +29,7 @@ const panels = [...groups.children];
 const paymentSettings = setupPaymentSettings();
 const paymentEditor = setupPaymentDialog(byId('payment-dialog'), paymentSettings);
 const infoDialog = byId('info-dialog');
-const alphabetical = new Intl.Collator('de-DE', { sensitivity: 'base', numeric: true });
-const fullDate = new Intl.DateTimeFormat('de-DE', { dateStyle: 'full', timeZone: 'UTC' });
 const todayDate = new Intl.DateTimeFormat('de-DE', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
-const svgNamespace = 'http://www.w3.org/2000/svg';
-const avatarColors = ['peach', 'lilac', 'sage', 'yellow'];
 const userStorageKey = 'basti-eats:user-name';
 
 try {
@@ -45,24 +42,18 @@ let currentUser = readStoredUser();
 let board;
 let clock;
 let requestView = 'requests';
-let nextDisclosureId = 0;
-const expandedGroups = new Set();
 const pending = new Set();
 let refreshing = false;
 let revision = 0;
-let selectedMenuItemId;
-let menuCatalog;
 let menuLoading = false;
 let menuLoaded = false;
 const noRequests = [];
 let restaurantsById = new Map();
 let search = createRequestSearch(createCatalog([], []));
+const draft = setupRequestDraft(form);
 const suggestions = setupRequestSuggestions(input, byId('request-suggestions'),
-  (query) => search(query, board?.requests ?? noRequests), (item) => {
-    setSelectedDish(item?.id);
-    if (item) modification.focus();
-    saveRequestDraft();
-  }, (item) => infoButton(`Details zu ${item.name}`, () => showMenuInfo(item)));
+  (query) => search(query, board?.requests ?? noRequests), draft.select,
+  (item) => infoButton(`Details zu ${item.name}`, () => showMenuInfo(item)));
 
 let paymentLinks = {};
 async function loadPaymentLinks() {
@@ -86,8 +77,7 @@ async function loadMenu() {
       return response.json();
     }));
     const catalog = createCatalog(menu, restaurants);
-    menuCatalog = catalog;
-    reconcileDraft();
+    draft.setMenu(catalog.byId);
     search = createRequestSearch(catalog);
     restaurantsById = catalog.restaurantsById;
     menuLoaded = true;
@@ -109,58 +99,6 @@ function readStoredUser() {
   }
 }
 
-function setSelectedDish(id, extras = '') {
-  selectedMenuItemId = id;
-  input.hidden = Boolean(id);
-  input.required = !id;
-  selectedDish.hidden = !id;
-  byId('dish-name').textContent = id ? input.value : '';
-  removeDish.setAttribute('aria-label', `„${input.value}“ entfernen`);
-  modification.value = extras;
-}
-
-function reconcileDraft() {
-  if (!menuCatalog || !selectedMenuItemId) return;
-  const item = menuCatalog.byId.get(selectedMenuItemId);
-  if (item?.name === input.value) return;
-  if (item) {
-    input.value = item.name;
-    setSelectedDish(item.id, modification.value);
-  } else {
-    // Preserve the draft as free text if the dish has left the menu.
-    input.value = [input.value, modification.value].filter(Boolean).join(', ');
-    setSelectedDish();
-  }
-  saveRequestDraft();
-}
-
-function restoreRequestDraft() {
-  input.value = '';
-  setSelectedDish();
-  if (!currentUser) return;
-  try {
-    input.value = localStorage.getItem(requestDraftKey + currentUser.id) ?? '';
-    const id = localStorage.getItem(menuDraftKey + currentUser.id);
-    if (id) setSelectedDish(id, localStorage.getItem(modificationDraftKey + currentUser.id) ?? '');
-    reconcileDraft();
-  } catch {
-    // A browser storage error still allows entering a request.
-  }
-}
-
-function saveRequestDraft() {
-  if (!currentUser) return;
-  try {
-    localStorage.setItem(requestDraftKey + currentUser.id, input.value);
-    if (selectedMenuItemId) localStorage.setItem(menuDraftKey + currentUser.id, selectedMenuItemId);
-    else localStorage.removeItem(menuDraftKey + currentUser.id);
-    if (modification.value) localStorage.setItem(modificationDraftKey + currentUser.id, modification.value);
-    else localStorage.removeItem(modificationDraftKey + currentUser.id);
-  } catch {
-    // A browser storage error still allows submitting the request.
-  }
-}
-
 function setCurrentUser(user) {
   if (infoDialog.open) infoDialog.close();
   paymentEditor.close();
@@ -168,40 +106,12 @@ function setCurrentUser(user) {
   announce('');
   currentUser = user;
   requestView = 'requests';
-  expandedGroups.clear();
+  resetGroups();
   announce('');
   nameForm.reset();
-  restoreRequestDraft();
+  draft.restore(currentUser?.id);
   suggestions.close();
   renderView();
-}
-
-function textElement(tag, className, text) {
-  const element = document.createElement(tag);
-  element.className = className;
-  element.textContent = text;
-  return element;
-}
-
-function icon(name) {
-  const svg = document.createElementNS(svgNamespace, 'svg');
-  const use = document.createElementNS(svgNamespace, 'use');
-  svg.classList.add('icon');
-  svg.setAttribute('aria-hidden', 'true');
-  use.setAttribute('href', `#${name}`);
-  svg.append(use);
-  return svg;
-}
-
-function infoButton(label, onOpen, text) {
-  const button = textElement('button', text ? 'info-button restaurant-info-button' : 'info-button', text ?? '');
-  button.type = 'button';
-  button.setAttribute('aria-label', label);
-  button.setAttribute('aria-haspopup', 'dialog');
-  button.setAttribute('aria-controls', 'info-dialog');
-  button.append(icon('info-icon'));
-  button.addEventListener('click', onOpen);
-  return button;
 }
 
 function showInfo(title, fields) {
@@ -240,10 +150,6 @@ function showRestaurantInfo(restaurant) {
 
 function historyView() {
   return location.hash === '#history';
-}
-
-function formatDay(day, formatter = fullDate) {
-  return formatter.format(new Date(`${day}T12:00:00Z`));
 }
 
 function countLabel(count) {
@@ -290,8 +196,6 @@ function renderControls() {
   }
 }
 
-const paymentLabels = { open: 'Offen', paid: 'Bezahlt', receive: 'Fordert an' };
-
 function paymentTransfer({ day, userId }) {
   if (!board || currentUser?.id !== userId) return null;
   const participants = new Map(board.requests.filter((item) => item.day === day)
@@ -302,254 +206,20 @@ function paymentTransfer({ day, userId }) {
   return paymentLinkRecipient(recipients, paymentLinks);
 }
 
-function paymentBadge({ order, payment, requests }, recipients, dayRequests) {
-  const own = order.userId === currentUser.id;
-  const badge = document.createElement(own ? 'button' : 'span');
-  badge.className = `payment-badge ${payment.kind}`;
-  const entryAction = own && payment.kind === 'open';
-  const label = paymentLabels[payment.kind];
-  if (entryAction) badge.append(icon('pencil'));
-  if (payment.kind === 'paid') badge.append(icon('check'));
-  if (payment.kind === 'receive') badge.append(icon('wallet'));
-  const copy = textElement('span', 'payment-status-copy', '');
-  copy.append(textElement('span', 'payment-status-label', label));
-  const amount = payment.amountCents === null ? '' : formatEuros(payment.amountCents);
-  if (amount) copy.append(textElement('strong', 'payment-status-amount', amount));
-  badge.append(copy);
-  if (own) {
-    badge.type = 'button';
-    badge.dataset.payment = paymentKey(order);
-    const action = entryAction ? 'Zahlung eintragen' : 'Zahlung bearbeiten';
-    const status = amount ? `${label}, ${amount}` : label;
-    badge.title = action;
-    badge.setAttribute('aria-label', `${action} für ${order.userName} am ${formatDay(order.day)}. ${status}.`);
-    badge.addEventListener('click', () => {
-      if (pending.has('payment') || paymentEditor.isOpen() || currentUser?.id !== order.userId) return;
-      paymentEditor.open({
-        payment,
-        ownRequests: requests,
-        dayRequests,
-        recipients: recipients.filter((recipient) => recipient.userId !== order.userId),
-        getTransfer: () => paymentTransfer(order),
-        onSave: (kind, amountCents, transfer) => savePayment(order, kind, amountCents, transfer),
-        onClose: () => {
-          const trigger = groups.querySelector(`button[data-payment="${CSS.escape(badge.dataset.payment)}"]`);
-          (trigger ?? byId('payments-tab')).focus({ preventScroll: true });
-        },
-      });
-    });
-  }
-  return badge;
-}
-
-function requesterAvatar(item) {
-  const color = avatarColors[item.userId.codePointAt(0) % avatarColors.length] ?? '';
-  const initial = (Array.from(item.userName)[0] ?? '').toUpperCase();
-  const avatar = textElement('span', `avatar ${color}`, initial);
-  avatar.setAttribute('aria-hidden', 'true');
-  return avatar;
-}
-
-function requestList(items, { removable = false, showMenuPrices = false } = {}) {
-  const list = textElement('ul', 'request-list', '');
-  list.setAttribute('role', 'list');
-  for (const item of [...items].sort((a, b) => alphabetical.compare(a.text, b.text))) {
-    const row = textElement('li', 'request-row', '');
-    const time = textElement('time', 'request-byline', clock.format(new Date(item.createdAt)));
-    time.dateTime = item.createdAt;
-    const label = textElement('div', 'request-entry', '');
-    const name = textElement('strong', 'request-text', item.text);
-    const cents = menuPrice(item);
-    if (removable && cents !== null) {
-      const line = textElement('div', 'catalog-line', '');
-      line.append(textElement('span', 'catalog-price', formatEuros(cents)), name);
-      label.classList.add('catalog-order');
-      label.append(line);
-    } else {
-      label.append(name);
-    }
-    if (item.modification) label.append(textElement('span', 'request-modification', item.modification));
-    if (removable && item.menuItem?.description) {
-      label.append(textElement('p', 'request-byline catalog-description', item.menuItem.description));
-    }
-    label.append(time);
-    row.append(label);
-    if (showMenuPrices && cents !== null) {
-      row.classList.add('catalog-line', 'payment-order-detail');
-      const price = textElement('span', 'catalog-price', '');
-      price.append(textElement('span', 'sr-only', 'Menüpreis: '), formatEuros(cents));
-      row.prepend(price);
-    }
-    if (removable) {
-      const remove = textElement('button', 'remove-request', '');
-      remove.type = 'button';
-      remove.dataset.removeRequest = item.id;
-      remove.setAttribute('aria-label', `Bestellung „${[item.text, item.modification].filter(Boolean).join(', ')}“ entfernen`);
-      remove.title = 'Bestellung entfernen';
-      remove.append(icon('trash'));
-      remove.addEventListener('click', () => removeRequest(item));
-      row.append(remove);
-    }
-    list.append(row);
-  }
-  return list;
-}
-
-function groupBy(items, keyFor) {
-  const grouped = new Map();
-  for (const item of items) {
-    const key = keyFor(item);
-    if (!grouped.has(key)) grouped.set(key, []);
-    grouped.get(key).push(item);
-  }
-  return grouped;
-}
-
-function requestGroup(key, label, content, status) {
-  const row = textElement('li', 'request-group', '');
-  const summary = textElement('div', 'group-summary', '');
-  const toggle = textElement('button', 'group-toggle', '');
-  toggle.type = 'button';
-  toggle.dataset.group = key;
-  const chevron = icon('chevron');
-  chevron.classList.add('group-chevron');
-  const details = textElement('div', 'group-details', '');
-  details.id = `group-details-${nextDisclosureId++}`;
-  toggle.setAttribute('aria-controls', details.id);
-  if (status) {
-    const heading = textElement('div', 'payment-group-label', '');
-    heading.id = `${details.id}-label`;
-    heading.append(...label);
-    toggle.classList.add('group-toggle-icon');
-    toggle.setAttribute('aria-labelledby', heading.id);
-    toggle.append(chevron);
-    heading.addEventListener('click', () => {
-      toggle.focus({ preventScroll: true });
-      toggle.click();
-    });
-    summary.append(heading, status, toggle);
-  } else {
-    toggle.append(...label, chevron);
-    summary.append(toggle);
-  }
-  details.append(content);
-  row.append(summary, details);
-
-  function setExpanded(expanded) {
-    details.hidden = !expanded;
-    toggle.setAttribute('aria-expanded', String(expanded));
-    if (expanded) expandedGroups.add(key);
-    else expandedGroups.delete(key);
-  }
-  setExpanded(expandedGroups.has(key));
-  toggle.addEventListener('click', () => setExpanded(details.hidden));
-  row.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || details.hidden) return;
-    event.preventDefault();
-    setExpanded(false);
-    toggle.focus();
+function editPayment({ order, payment, requests }, recipients, dayRequests) {
+  if (pending.has('payment') || paymentEditor.isOpen() || currentUser?.id !== order.userId) return;
+  paymentEditor.open({
+    payment,
+    ownRequests: requests,
+    dayRequests,
+    recipients: recipients.filter((recipient) => recipient.userId !== order.userId),
+    getTransfer: () => paymentTransfer(order),
+    onSave: (kind, amountCents, transfer) => savePayment(order, kind, amountCents, transfer),
+    onClose: () => {
+      const trigger = groups.querySelector(`button[data-payment="${CSS.escape(paymentKey(order))}"]`);
+      (trigger ?? byId('payments-tab')).focus({ preventScroll: true });
+    },
   });
-  return row;
-}
-
-function orderGroups(items) {
-  const list = textElement('ul', 'group-list', '');
-  list.setAttribute('role', 'list');
-  const orders = groupBy(items, (item) => item.menuItem ? `menu:${item.menuItem.id}` : `text:${requestTextKey(item.text)}`);
-  for (const [key, requests] of [...orders].sort(([, a], [, b]) => alphabetical.compare(a[0].text, b[0].text))) {
-    const variants = groupBy(requests, (item) => requestTextKey(item.modification ?? ''));
-    const customized = requests.some((item) => item.modification);
-    const people = textElement('ul', 'group-people', '');
-    people.setAttribute('role', 'list');
-    const { day, text, menuItem } = requests[0];
-    const label = [];
-    if (menuItem) label.push(textElement('span', 'catalog-number', menuItem.menuNumber || '??'));
-    const title = textElement('span', 'group-title', '');
-    title.append(textElement('strong', 'request-text', text));
-    const sortedVariants = [...variants].sort(([a], [b]) => Number(!a) - Number(!b) || alphabetical.compare(a, b));
-    for (const [variant, orders] of sortedVariants) {
-      const description = variant ? orders[0].modification : 'normal';
-      if (customized) title.append(textElement('span', 'variant', `${orders.length}× ${description}`));
-      const byPerson = groupBy(orders, (item) => item.userId);
-      const sortedPeople = [...byPerson.values()].sort((a, b) => alphabetical.compare(a[0].userName, b[0].userName));
-      for (const personOrders of sortedPeople) {
-        const person = textElement('li', '', '');
-        const who = textElement('span', '', personOrders[0].userName);
-        if (customized) who.append(textElement('span', 'request-byline', description));
-        person.append(who);
-        if (personOrders.length > 1) person.append(textElement('span', 'group-quantity', `×${personOrders.length}`));
-        people.append(person);
-      }
-    }
-    label.push(title);
-    label.push(textElement('span', 'group-quantity', `×${requests.length}`));
-    list.append(requestGroup(`requests:${day}:${key}`, label, people));
-  }
-  return list;
-}
-
-function restaurantOrderGroups(items, history) {
-  const content = document.createDocumentFragment();
-  const restaurants = [...groupBy(items, (item) => item.menuItem?.restaurantId ?? null)]
-    .map(([id, requests]) => ({
-      id, requests,
-      restaurant: id === null ? null : restaurantsById.get(id) ?? {
-        name: requests[0].menuItem?.restaurantName || 'Unbekanntes Restaurant',
-      },
-    }));
-  restaurants.sort((a, b) => Number(a.id === null) - Number(b.id === null)
-    || alphabetical.compare(a.restaurant?.name ?? '', b.restaurant?.name ?? ''));
-  for (const { id, requests, restaurant } of restaurants) {
-    const section = textElement('section', 'restaurant-order-group', '');
-    const heading = textElement(history ? 'h4' : 'h3', 'restaurant-order-heading', '');
-    if (restaurant) {
-      const button = infoButton(`Kontakt zu ${restaurant.name}`, () => showRestaurantInfo(restaurant), restaurant.name);
-      button.dataset.restaurantInfo = `${requests[0].day}:${id}`;
-      heading.append(button);
-    } else {
-      heading.textContent = 'Ohne Restaurant';
-    }
-    heading.id = `restaurant-heading-${nextDisclosureId++}`;
-    section.setAttribute('aria-labelledby', heading.id);
-    section.append(orderGroups(requests), heading);
-    content.append(section);
-  }
-  return content;
-}
-
-function paymentSummary(entries) {
-  const summary = textElement('p', 'payment-total', '');
-  const { paid, requested, withoutAmount } = paymentTotals(entries.map(({ payment }) => payment));
-  const amounts = textElement('strong', 'payment-total-amounts', `${formatEuros(paid)} / ${formatEuros(requested)}`);
-  summary.append(textElement('span', '', 'Bezahlt / angefordert'), amounts);
-  if (withoutAmount) {
-    const note = 'Ältere Zahlungen ohne Betrag sind nicht in der Summe enthalten.';
-    amounts.title = note;
-    summary.append(textElement('span', 'sr-only', note));
-  }
-  return summary;
-}
-
-function paymentGroups(items, savedPayments) {
-  const entries = [...groupBy(items, (item) => item.userId).values()].map((requests) => {
-    const order = requests[0];
-    return { order, requests, payment: orderPayment(requests, savedPayments.get(paymentKey(order))) };
-  }).sort((a, b) => alphabetical.compare(a.order.userName, b.order.userName));
-  const recipients = entries.filter(({ payment }) => payment.kind === 'receive')
-    .map(({ order, payment }) => ({ userId: order.userId, userName: order.userName, amountCents: payment.amountCents }));
-  const section = textElement('div', 'day-payments', '');
-  const list = textElement('ul', 'group-list', '');
-  list.setAttribute('role', 'list');
-  for (const entry of entries) {
-    const { order, requests } = entry;
-    const title = textElement('strong', 'request-text group-title', order.userName);
-    const label = [requesterAvatar(order), title];
-    const details = requestList(requests, { showMenuPrices: true });
-    const row = requestGroup(`payments:${order.day}:${order.userId}`, label, details, paymentBadge(entry, recipients, items));
-    list.append(row);
-  }
-  section.append(list, paymentSummary(entries));
-  return section;
 }
 
 function renderRequests(items, history) {
@@ -559,8 +229,9 @@ function renderRequests(items, history) {
   const focusedRestaurant = focused?.dataset.restaurantInfo;
   const activePanel = byId(`${requestView}-panel`);
   const savedPayments = new Map((board.payments ?? []).map((payment) => [paymentKey(payment), payment]));
-  const renderGroups = requestView === 'payments' ? (requests) => paymentGroups(requests, savedPayments)
-    : (requests) => restaurantOrderGroups(requests, history);
+  const renderGroups = requestView === 'payments'
+    ? (requests) => paymentGroups(requests, { savedPayments, clock, userId: currentUser.id, editPayment })
+    : (requests) => restaurantOrderGroups(requests, { history, restaurantsById, showRestaurantInfo });
   for (const panel of panels) {
     panel.hidden = panel !== activePanel;
     panel.replaceChildren();
@@ -626,7 +297,7 @@ function renderView() {
   const ownRequests = history ? [] : items.filter((item) => item.userId === currentUser.id);
   const focusedRemoval = document.activeElement?.dataset.removeRequest;
   byId('own-requests').hidden = ownRequests.length === 0;
-  if (ownRequests.length) ownList.replaceChildren(requestList(ownRequests, { removable: true }));
+  if (ownRequests.length) ownList.replaceChildren(requestList(ownRequests, { clock, removeRequest }));
   else ownList.replaceChildren();
   if (focusedRemoval) ownList.querySelector(`button[data-remove-request="${CSS.escape(focusedRemoval)}"]`)?.focus();
   const count = byId('request-count');
@@ -715,27 +386,6 @@ logoutButton.addEventListener('click', () => {
   nameInput.focus();
 });
 
-input.addEventListener('input', saveRequestDraft);
-modification.addEventListener('input', saveRequestDraft);
-removeDish.addEventListener('click', () => {
-  input.value = '';
-  setSelectedDish();
-  saveRequestDraft();
-  input.focus();
-});
-function removeEmptyDish(event) {
-  if (!event.isComposing && !modification.value) {
-    event.preventDefault();
-    removeDish.click();
-  }
-}
-modification.addEventListener('keydown', (event) => {
-  if (event.key === 'Backspace') removeEmptyDish(event);
-});
-// Some mobile keyboards report deletion only through beforeinput.
-modification.addEventListener('beforeinput', (event) => {
-  if (event.inputType === 'deleteContentBackward') removeEmptyDish(event);
-});
 form.addEventListener('submit', (event) => {
   event.preventDefault();
   if (!currentUser) return;
@@ -747,13 +397,12 @@ form.addEventListener('submit', (event) => {
     return;
   }
   change('add', async () => {
-    saveRequestDraft();
-    input.readOnly = modification.readOnly = removeDish.disabled = true;
+    draft.save();
+    draft.setBusy(true);
     suggestions.close();
     try {
       const { request } = await api('POST', {
-        text, name: currentUser.name, menuItemId: selectedMenuItemId,
-        modification: selectedMenuItemId ? modification.value.trim() || undefined : undefined,
+        text, name: currentUser.name, ...draft.selection(),
       });
       if (board) {
         board.requests.push(request);
@@ -762,9 +411,9 @@ form.addEventListener('submit', (event) => {
       renderView();
       announce('Bestellung hinzugefügt.', !board);
       celebrateRequest(addButton);
-      if (!historyView() && document.activeElement === document.body) (selectedMenuItemId ? modification : input).focus();
+      if (!historyView() && document.activeElement === document.body) draft.focus();
     } finally {
-      input.readOnly = modification.readOnly = removeDish.disabled = false;
+      draft.setBusy(false);
     }
   });
 });
@@ -874,7 +523,7 @@ window.addEventListener('online', refresh);
 window.addEventListener('online', loadPaymentLinks);
 window.addEventListener('online', loadMenu);
 window.setInterval(refresh, 30_000);
-restoreRequestDraft();
+draft.restore(currentUser?.id);
 paymentSettings.setUser(currentUser?.id);
 renderView();
 refresh();
